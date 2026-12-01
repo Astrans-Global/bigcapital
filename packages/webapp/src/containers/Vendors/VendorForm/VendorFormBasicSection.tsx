@@ -78,6 +78,16 @@ export function VendorFormBasicSection({}) {
         <FInputGroup name={'company_name'} fill fastField />
       </FFormGroup>
 
+      <FFormGroup
+        name={'tin_number'}
+        label={intl.get('tin_number')}
+        inline
+        fill
+        fastField
+      >
+        <FInputGroup name={'tin_number'} maxLength={9} fill fastField />
+      </FFormGroup>
+
       {/*----------- Display Name -----------*/}
       <FFormGroup
         name={'display_name'}

@@ -85,8 +85,15 @@ function CreditNoteFormProvider({
   creditNoteId,
   ...props
 }: CreditNoteFormProviderProps) {
-  const { state } = useLocation();
-  const invoiceId = (state as { invoiceId?: number } | null)?.invoiceId;
+  const { state, search } = useLocation();
+  const invoiceIdFromQuery = Number(
+    new URLSearchParams(search).get('from_invoice_id') || '',
+  );
+  const invoiceId =
+    (state as { invoiceId?: number } | null)?.invoiceId ||
+    (Number.isFinite(invoiceIdFromQuery) && invoiceIdFromQuery > 0
+      ? invoiceIdFromQuery
+      : undefined);
 
   // Features guard.
   const { featureCan } = useFeatureCan();
@@ -163,6 +170,7 @@ function CreditNoteFormProvider({
           'discount',
           'discount_type',
         ]),
+        reference_no: invoice.invoice_no || invoice.invoiceNo || '',
       })
     : ([] as []);
 

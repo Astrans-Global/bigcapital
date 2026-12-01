@@ -1,5 +1,5 @@
 import { ContactAddressDto } from '@/modules/Customers/dtos/ContactAddress.dto';
-import { IsEmail, IsString, IsBoolean } from 'class-validator';
+import { IsEmail, IsString, IsBoolean, Matches } from 'class-validator';
 import { IsOptional } from '@/common/decorators/Validators';
 import { ApiProperty } from '@nestjs/swagger';
 
@@ -66,4 +66,14 @@ export class EditVendorDto extends ContactAddressDto {
   @IsOptional()
   @IsString()
   code?: string;
+
+  @ApiProperty({
+    required: false,
+    description: 'VAT/TIN number (9 digits)',
+    example: '123456789',
+  })
+  @IsOptional()
+  @IsString()
+  @Matches(/^\d{9}$/, { message: 'tinNumber must be exactly 9 digits' })
+  tinNumber?: string;
 }

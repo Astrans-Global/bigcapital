@@ -579,6 +579,19 @@ export const getDashboardRoutes = () => [
     subscriptionActive: [SUBSCRIPTION_TYPE.MAIN],
   },
   {
+    path: '/financial-reports/vat-schedule',
+    component: lazy(() =>
+      import(
+        '@/containers/FinancialStatements/VatSchedule/VatSchedule'
+      ).then((m) => ({ default: m.VatSchedule })),
+    ),
+    breadcrumb: 'VAT Schedule',
+    pageTitle: 'VAT Schedule',
+    backLink: true,
+    sidebarExpand: false,
+    subscriptionActive: [SUBSCRIPTION_TYPE.MAIN],
+  },
+  {
     path: `/financial-reports/audit-log`,
     component: lazy(() =>
       import('@/containers/FinancialStatements/AuditLog/AuditLogReport').then(

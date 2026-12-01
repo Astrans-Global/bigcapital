@@ -169,6 +169,14 @@ export function useVendorsTableColumns() {
         clickable: true,
       },
       {
+        id: 'tin_number',
+        Header: intl.get('tin_number'),
+        accessor: (row) => row.tin_number || row.tinNumber || '',
+        className: clsx(Classes.TEXT_MUTED),
+        width: 120,
+        clickable: true,
+      },
+      {
         id: 'work_phone',
         Header: intl.get('phone_number'),
         accessor: PhoneNumberAccessor,

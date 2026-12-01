@@ -16,7 +16,17 @@
     <title>Astrans Global DMS</title>
     <script>
       (function () {
-        var KEY = 'astrans-sw-bust-v5';
+        var path = location.pathname || '';
+        if (
+          path !== '/astrans-reset.html' &&
+          path !== '/__astrans_reset' &&
+          document.cookie.indexOf('astrans_cache_ok=1') === -1 &&
+          location.search.indexOf('fresh=') === -1
+        ) {
+          location.replace('/__astrans_reset');
+          return;
+        }
+        var KEY = 'astrans-sw-bust-v6';
         function flagged() {
           try {
             return sessionStorage.getItem(KEY) === '1';

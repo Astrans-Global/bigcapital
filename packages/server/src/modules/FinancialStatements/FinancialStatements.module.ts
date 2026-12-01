@@ -13,6 +13,7 @@ import { APAgingSummaryModule } from './modules/APAgingSummary/APAgingSummary.mo
 import { InventoryItemDetailsModule } from './modules/InventoryItemDetails/InventoryItemDetails.module';
 import { InventoryValuationSheetModule } from './modules/InventoryValuationSheet/InventoryValuationSheet.module';
 import { SalesTaxLiabilityModule } from './modules/SalesTaxLiabilitySummary/SalesTaxLiability.module';
+import { VatScheduleModule } from './modules/VatSchedule/VatSchedule.module';
 import { JournalSheetModule } from './modules/JournalSheet/JournalSheet.module';
 import { ProfitLossSheetModule } from './modules/ProfitLossSheet/ProfitLossSheet.module';
 import { CashflowStatementModule } from './modules/CashFlowStatement/CashflowStatement.module';
@@ -37,6 +38,7 @@ import { BalanceSheetModule } from './modules/BalanceSheet/BalanceSheet.module';
     InventoryItemDetailsModule,
     InventoryValuationSheetModule,
     SalesTaxLiabilityModule,
+    VatScheduleModule,
     JournalSheetModule,
     ProfitLossSheetModule,
     CashflowStatementModule,

@@ -194,6 +194,13 @@ export const financialReportMenus: Array<FinancialSection> = [
         subject: AbilitySubject.Report,
         ability: ReportsAction.READ_SALES_TAX_LIABILITY_SUMMARY,
       },
+      {
+        title: 'VAT Schedule',
+        desc: 'RAMIS S01 / S02 / S04 from delivered invoices, bills, and issued credit notes',
+        link: '/financial-reports/vat-schedule',
+        subject: AbilitySubject.Report,
+        ability: ReportsAction.READ_SALES_TAX_LIABILITY_SUMMARY,
+      },
     ],
   },
   {

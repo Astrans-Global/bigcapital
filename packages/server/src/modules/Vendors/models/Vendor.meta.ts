@@ -42,6 +42,12 @@ export const VendorMeta = {
       column: 'company_name',
       fieldType: 'text',
     },
+    tinNumber: {
+      name: 'TIN Number',
+      column: 'tin_number',
+      type: 'text',
+      printable: false,
+    },
     website: {
       name: 'vendor.field.website',
       column: 'website',

@@ -32,6 +32,7 @@ export interface IVendorNewDTO extends IContactAddressDTO {
   note?: string;
   active?: boolean;
   code?: string;
+  tinNumber?: string;
 }
 export interface IVendorEditDTO extends IContactAddressDTO {
   salutation?: string;
@@ -48,6 +49,7 @@ export interface IVendorEditDTO extends IContactAddressDTO {
   note?: string;
   active?: boolean;
   code?: string;
+  tinNumber?: string;
 }
 
 export interface IVendorsFilter extends IDynamicListFilter {

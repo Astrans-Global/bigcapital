@@ -8,6 +8,13 @@ const Schema = Yup.object().shape({
   last_name: Yup.string().trim(),
   company_name: Yup.string().trim(),
   display_name: Yup.string().trim().required().label(intl.get('display_name_')),
+  tin_number: Yup.string()
+    .trim()
+    .matches(/^\d{9}$/, {
+      excludeEmptyString: true,
+      message: intl.get('tin_number_must_be_9_digits'),
+    })
+    .nullable(),
 
   email: Yup.string().email().nullable(),
   work_phone: Yup.string().nullable(),

@@ -8,6 +8,7 @@ import {
   IsBoolean,
   IsEmail,
   IsString,
+  Matches,
   ValidateIf,
 } from 'class-validator';
 import { ContactAddressDto } from '@/modules/Customers/dtos/ContactAddress.dto';
@@ -127,4 +128,14 @@ export class CreateVendorDto extends ContactAddressDto {
   @IsOptional()
   @IsString()
   code?: string;
+
+  @ApiProperty({
+    required: false,
+    description: 'VAT/TIN number (9 digits)',
+    example: '123456789',
+  })
+  @IsOptional()
+  @IsString()
+  @Matches(/^\d{9}$/, { message: 'tinNumber must be exactly 9 digits' })
+  tinNumber?: string;
 }

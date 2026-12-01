@@ -9,5 +9,6 @@ import { SaleInvoiceWriteVatRecordSubscriber } from './subscribers/SaleInvoiceWr
     RecordSaleInvoiceVatFromInvoiceService,
     SaleInvoiceWriteVatRecordSubscriber,
   ],
+  exports: [RecordSaleInvoiceVatFromInvoiceService],
 })
 export class SaleInvoiceVatModule {}

@@ -852,6 +852,15 @@ export const SidebarMenu = [
               ability: ReportsAction.READ_SALES_TAX_LIABILITY_SUMMARY,
             },
           },
+          {
+            text: 'VAT Schedule',
+            href: '/financial-reports/vat-schedule',
+            type: ISidebarMenuItemType.Link,
+            permission: {
+              subject: AbilitySubject.Report,
+              ability: ReportsAction.READ_SALES_TAX_LIABILITY_SUMMARY,
+            },
+          },
         ],
       },
       {

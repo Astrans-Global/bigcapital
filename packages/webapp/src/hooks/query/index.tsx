@@ -71,4 +71,5 @@ export * from './base';
 // Subdirectories (already in nested structure)
 export * from './UniversalSearch/universal-search';
 export * from './FinancialReports';
+export * from './vat-schedule';
 export * from './audit-logs';

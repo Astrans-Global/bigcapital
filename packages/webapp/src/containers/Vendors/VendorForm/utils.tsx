@@ -14,6 +14,7 @@ export const defaultInitialValues = {
   company_name: '',
   display_name: '',
   code: '',
+  tin_number: '',
 
   email: '',
   work_phone: '',

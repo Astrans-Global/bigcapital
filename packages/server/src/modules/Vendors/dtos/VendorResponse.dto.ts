@@ -118,4 +118,7 @@ export class VendorResponseDto {
 
   @ApiProperty({ example: 1500.0 })
   closingBalance: number;
+
+  @ApiProperty({ required: false, example: '123456789' })
+  tinNumber?: string;
 }
