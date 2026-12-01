@@ -12,6 +12,8 @@ export class BillVatRecord extends BaseModel {
   billNumber!: string | null;
   billDate!: Date | string;
   vendorId!: number;
+  vendor?: any;
+  bill?: any;
 
   vatRatePercent!: number;
   taxableAmount!: number;

@@ -12,6 +12,8 @@ export class SaleInvoiceVatRecord extends BaseModel {
   invoiceNo!: string | null;
   invoiceDate!: Date | string | null;
   customerId!: number;
+  customer?: any;
+  saleInvoice?: any;
 
   isVatCustomer!: boolean;
 
