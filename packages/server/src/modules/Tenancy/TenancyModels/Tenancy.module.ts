@@ -56,6 +56,14 @@ import { PaymentReceived } from '@/modules/PaymentReceived/models/PaymentReceive
 import { Model } from 'objection';
 import { ClsModule } from 'nestjs-cls';
 import { TenantUser } from './models/TenantUser.model';
+import {
+  RdAreaSetting,
+  RdBankLabel,
+  RdItemTemplateMap,
+  RdPrimaryGrnPick,
+  RdReportTemplate,
+  RdSubcategoryBucket,
+} from '@/modules/FinancialStatements/modules/RdReports/RdReports.models';
 
 const models = [
   Item,
@@ -112,6 +120,12 @@ const models = [
   PaymentReceived,
   PaymentReceivedEntry,
   TenantUser,
+  RdItemTemplateMap,
+  RdAreaSetting,
+  RdPrimaryGrnPick,
+  RdBankLabel,
+  RdSubcategoryBucket,
+  RdReportTemplate,
 ];
 
 /**

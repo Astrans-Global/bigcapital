@@ -14,6 +14,7 @@ import { InventoryItemDetailsModule } from './modules/InventoryItemDetails/Inven
 import { InventoryValuationSheetModule } from './modules/InventoryValuationSheet/InventoryValuationSheet.module';
 import { SalesTaxLiabilityModule } from './modules/SalesTaxLiabilitySummary/SalesTaxLiability.module';
 import { VatScheduleModule } from './modules/VatSchedule/VatSchedule.module';
+import { RdReportsModule } from './modules/RdReports/RdReports.module';
 import { JournalSheetModule } from './modules/JournalSheet/JournalSheet.module';
 import { ProfitLossSheetModule } from './modules/ProfitLossSheet/ProfitLossSheet.module';
 import { CashflowStatementModule } from './modules/CashFlowStatement/CashflowStatement.module';
@@ -39,6 +40,7 @@ import { BalanceSheetModule } from './modules/BalanceSheet/BalanceSheet.module';
     InventoryValuationSheetModule,
     SalesTaxLiabilityModule,
     VatScheduleModule,
+    RdReportsModule,
     JournalSheetModule,
     ProfitLossSheetModule,
     CashflowStatementModule,

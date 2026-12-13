@@ -204,6 +204,32 @@ export const financialReportMenus: Array<FinancialSection> = [
     ],
   },
   {
+    sectionTitle: 'RD reports',
+    reports: [
+      {
+        title: 'RD Collection',
+        desc: 'Money that reached a bank in the month, by bank and by area',
+        link: '/financial-reports/rd-collection',
+        subject: AbilitySubject.Report,
+        ability: ReportsAction.READ_CUSTOMERS_TRANSACTIONS,
+      },
+      {
+        title: 'RD Sales',
+        desc: 'Outlet-wise sales for an area, in the monthly template',
+        link: '/financial-reports/rd-sales',
+        subject: AbilitySubject.Report,
+        ability: ReportsAction.READ_SALES_BY_ITEMS,
+      },
+      {
+        title: 'RD Sales Breakdown',
+        desc: 'Primary purchases and secondary sales by product group',
+        link: '/financial-reports/rd-sales-breakdown',
+        subject: AbilitySubject.Report,
+        ability: ReportsAction.READ_SALES_BY_ITEMS,
+      },
+    ],
+  },
+  {
     sectionTitle: <T id={'system_reports'} />,
     reports: [
       {

@@ -579,6 +579,45 @@ export const getDashboardRoutes = () => [
     subscriptionActive: [SUBSCRIPTION_TYPE.MAIN],
   },
   {
+    path: '/financial-reports/rd-collection',
+    component: lazy(() =>
+      import(
+        '@/containers/FinancialStatements/RdReports/RdCollection'
+      ).then((m) => ({ default: m.RdCollection })),
+    ),
+    breadcrumb: 'RD Collection',
+    pageTitle: 'RD Collection',
+    backLink: true,
+    sidebarExpand: false,
+    subscriptionActive: [SUBSCRIPTION_TYPE.MAIN],
+  },
+  {
+    path: '/financial-reports/rd-sales',
+    component: lazy(() =>
+      import('@/containers/FinancialStatements/RdReports/RdSales').then(
+        (m) => ({ default: m.RdSales }),
+      ),
+    ),
+    breadcrumb: 'RD Sales',
+    pageTitle: 'RD Sales',
+    backLink: true,
+    sidebarExpand: false,
+    subscriptionActive: [SUBSCRIPTION_TYPE.MAIN],
+  },
+  {
+    path: '/financial-reports/rd-sales-breakdown',
+    component: lazy(() =>
+      import(
+        '@/containers/FinancialStatements/RdReports/RdBreakdown'
+      ).then((m) => ({ default: m.RdBreakdown })),
+    ),
+    breadcrumb: 'RD Sales Breakdown',
+    pageTitle: 'RD Sales Breakdown',
+    backLink: true,
+    sidebarExpand: false,
+    subscriptionActive: [SUBSCRIPTION_TYPE.MAIN],
+  },
+  {
     path: '/financial-reports/vat-schedule',
     component: lazy(() =>
       import(

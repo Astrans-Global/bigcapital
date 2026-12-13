@@ -864,6 +864,39 @@ export const SidebarMenu = [
         ],
       },
       {
+        text: 'RD reports',
+        type: ISidebarMenuItemType.Group,
+        children: [
+          {
+            text: 'RD Collection',
+            href: '/financial-reports/rd-collection',
+            type: ISidebarMenuItemType.Link,
+            permission: {
+              subject: AbilitySubject.Report,
+              ability: ReportsAction.READ_CUSTOMERS_TRANSACTIONS,
+            },
+          },
+          {
+            text: 'RD Sales',
+            href: '/financial-reports/rd-sales',
+            type: ISidebarMenuItemType.Link,
+            permission: {
+              subject: AbilitySubject.Report,
+              ability: ReportsAction.READ_SALES_BY_ITEMS,
+            },
+          },
+          {
+            text: 'RD Sales Breakdown',
+            href: '/financial-reports/rd-sales-breakdown',
+            type: ISidebarMenuItemType.Link,
+            permission: {
+              subject: AbilitySubject.Report,
+              ability: ReportsAction.READ_SALES_BY_ITEMS,
+            },
+          },
+        ],
+      },
+      {
         text: <T id={'sidebar.inventory'} />,
         type: ISidebarMenuItemType.Group,
         children: [

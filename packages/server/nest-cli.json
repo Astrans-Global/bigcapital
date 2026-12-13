@@ -9,7 +9,11 @@
       { "include": "i18n/**/*", "watchAssets": true },
       { "include": "database/**/*", "exclude": "**/*.ts", "watchAssets": true },
       { "include": "modules/SaleInvoices/assets/**/*", "watchAssets": true },
-      { "include": "modules/SaleQuotations/assets/**/*", "watchAssets": true }
+      { "include": "modules/SaleQuotations/assets/**/*", "watchAssets": true },
+      {
+        "include": "modules/FinancialStatements/modules/RdReports/assets/**/*",
+        "watchAssets": true
+      }
     ]
   },
   "projects": {
