@@ -88,16 +88,6 @@ export async function fillStatutoryInvoiceWorkbook(
   );
   const sheet = workbook.worksheets[0];
 
-  sheet.views = [{ showGridLines: false }];
-  sheet.pageSetup = {
-    ...sheet.pageSetup,
-    orientation: 'landscape',
-    fitToPage: true,
-    fitToWidth: 1,
-    fitToHeight: 1,
-    paperSize: 9,
-  };
-
   const invoiceDate = formatMdY(input.documentDate);
   const dueDate = formatMdY(input.dueDate);
 
