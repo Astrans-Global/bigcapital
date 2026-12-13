@@ -55,4 +55,8 @@ export class PdChequeApplication {
   markReturned(id: number) {
     return this.statusService.markReturned(id);
   }
+
+  markRealizedByMistake(id: number) {
+    return this.statusService.markRealizedByMistake(id);
+  }
 }

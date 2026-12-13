@@ -208,7 +208,7 @@ function VatScheduleBody() {
           />
           <Tab
             id="s04"
-            title={`S04 Credit notes (${summary?.s04Count || 0})`}
+            title={`S04 Credit and debit notes (${summary?.s04Count || 0})`}
             panel={
               <ScheduleTable columns={s04Columns} rows={report.s04} />
             }
@@ -241,9 +241,18 @@ function SummaryPanel({ summary, meta }: { summary: any; meta: any }) {
       <SummaryCard>
         <h3>Input and credits</h3>
         <Row label="Local input VAT (S02)" value={money(summary.inputVat)} />
+        <Row label="Disallowed VAT" value={money(summary.disallowedVat)} />
         <Row
-          label="Issued credit-note VAT (S04)"
+          label="Notes you issued (S04 Y)"
           value={money(summary.issuedCreditNoteVat)}
+        />
+        <Row
+          label="Supplier credit notes (S04 N)"
+          value={money(summary.supplierCreditNoteVat)}
+        />
+        <Row
+          label="Supplier debit notes (S04 N)"
+          value={money(summary.supplierDebitNoteVat)}
         />
         <Row label={netLabel} value={money(Math.abs(summary.netPayable))} strong />
       </SummaryCard>
@@ -257,8 +266,10 @@ function SummaryPanel({ summary, meta }: { summary: any; meta: any }) {
         <Row label="S04 credit-note lines" value={String(summary.s04Count)} />
         <p className="hint">
           Inclusive invoices collapse to dummy TIN 100902885 on the RAMIS S01
-          CSV. Bill Reference is the supplier tax-invoice number. This report
-          does not post journals or upload to IRD.
+          CSV. Bill Reference is the supplier tax-invoice number. Nothing to
+          file for imports, exports, or deemed input. This report does not
+          post journals or upload to IRD. Supplier notes opened before VAT
+          was stored are flagged “VAT not on this note”.
         </p>
       </SummaryCard>
     </SummaryGrid>

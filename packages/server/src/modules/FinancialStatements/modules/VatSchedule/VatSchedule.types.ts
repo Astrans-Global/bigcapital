@@ -25,7 +25,7 @@ export interface VatScheduleS04Line {
   noteNo: string;
   valueOfNote: number;
   vatAmount: number;
-  issuedByMe: 'Y';
+  issuedByMe: 'Y' | 'N';
   flags: string[];
 }
 
@@ -36,7 +36,10 @@ export interface VatScheduleSummary {
   inclusiveVat: number;
   outputVat: number;
   inputVat: number;
+  disallowedVat: number;
   issuedCreditNoteVat: number;
+  supplierCreditNoteVat: number;
+  supplierDebitNoteVat: number;
   netPayable: number;
   s01VatCustomerCount: number;
   s01InclusiveCount: number;

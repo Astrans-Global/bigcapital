@@ -15,6 +15,7 @@ import {
   IsNumber,
   IsOptional,
   IsPositive,
+  Min,
   IsString,
   ValidateNested,
 } from 'class-validator';
@@ -211,6 +212,17 @@ export class CommandBillDto {
   @ToNumber()
   @IsNumber()
   adjustment?: number;
+
+  @ApiProperty({
+    description: 'VAT on this bill that cannot be claimed. Default 0.',
+    example: 0,
+    required: false,
+  })
+  @IsOptional()
+  @ToNumber()
+  @IsNumber()
+  @Min(0)
+  disallowedVatAmount?: number;
 }
 
 export class CreateBillDto extends CommandBillDto {}

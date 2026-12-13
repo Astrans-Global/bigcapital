@@ -105,4 +105,13 @@ export class PdChequeController {
   markReturn(@Param('id', ParseIntPipe) id: number) {
     return this.application.markReturned(id);
   }
+
+  @Post(':id/undo-realize')
+  @ApiOperation({
+    summary:
+      'Undo a cheque marked realized by mistake, then mark it returned.',
+  })
+  undoRealize(@Param('id', ParseIntPipe) id: number) {
+    return this.application.markRealizedByMistake(id);
+  }
 }

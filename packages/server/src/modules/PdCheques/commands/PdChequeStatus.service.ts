@@ -3,6 +3,10 @@ import { Knex } from 'knex';
 import * as moment from 'moment';
 import { PdCheque } from '../models/PdCheque.model';
 import { Account } from '@/modules/Accounts/models/Account.model';
+import { AccountTransaction } from '@/modules/Accounts/models/AccountTransaction.model';
+import { BankReconciliation } from '@/modules/BankReconciliation/models/BankReconciliation.model';
+import { BankReconciliationLine } from '@/modules/BankReconciliation/models/BankReconciliationLine.model';
+import { BANK_REC_STATUS } from '@/modules/BankReconciliation/constants';
 import { TenantModelProxy } from '@/modules/System/models/TenantBaseModel';
 import { UnitOfWork } from '@/modules/Tenancy/TenancyDB/UnitOfWork.service';
 import { ServiceError } from '@/modules/Items/ServiceError';
@@ -25,6 +29,19 @@ export class PdChequeStatusService {
 
     @Inject(Account.name)
     private readonly accountModel: TenantModelProxy<typeof Account>,
+
+    @Inject(AccountTransaction.name)
+    private readonly accountTransactionModel: TenantModelProxy<
+      typeof AccountTransaction
+    >,
+
+    @Inject(BankReconciliation.name)
+    private readonly bankRecModel: TenantModelProxy<typeof BankReconciliation>,
+
+    @Inject(BankReconciliationLine.name)
+    private readonly bankRecLineModel: TenantModelProxy<
+      typeof BankReconciliationLine
+    >,
   ) {}
 
   public async markDeposited(chequeId: number, bankAccountId: number) {
@@ -60,6 +77,36 @@ export class PdChequeStatusService {
         realizedBankId: bankAccountId,
         realizedAt: date,
         depositedBankId: cheque.depositedBankId || bankAccountId,
+      });
+    });
+  }
+
+  /**
+   * A cheque was marked realized by mistake. Deletes the realize journal,
+   * drops it from any draft bank reconciliation, then marks the cheque
+   * returned with the same steps as a return before realize. A closed
+   * bank reconciliation that contains the realize line blocks this.
+   */
+  public async markRealizedByMistake(chequeId: number) {
+    await this.bankRecLock.assertChequeUnlocked(chequeId);
+    const cheque = await this.requireCheque(chequeId);
+    this.assertStatus(cheque.status, [PD_CHEQUE_STATUS.REALIZED]);
+
+    return this.uow.withTransaction(async (trx: Knex.Transaction) => {
+      await this.dropDraftRealizeLines(chequeId, trx);
+      await this.gl.revertRealizeEntries(chequeId, trx);
+      await this.invoiceSync.saveChangeInvoicePaymentAmount(
+        (cheque.entries || []).map((entry) => ({
+          ...entry,
+          paymentAmount: 0,
+        })),
+        cheque.entries || [],
+        trx,
+      );
+      await this.gl.revertReceiveEntries(chequeId, trx);
+      return this.pdChequeModel().query(trx).patchAndFetchById(chequeId, {
+        status: PD_CHEQUE_STATUS.RETURNED,
+        returnedAt: moment().format('YYYY-MM-DD'),
       });
     });
   }
@@ -107,6 +154,34 @@ export class PdChequeStatusService {
         'This cheque cannot move to that status.',
       );
     }
+  }
+
+  private async dropDraftRealizeLines(
+    chequeId: number,
+    trx: Knex.Transaction,
+  ) {
+    const txs = await this.accountTransactionModel()
+      .query(trx)
+      .where('reference_type', PD_CHEQUE_TX.REALIZE)
+      .where('reference_id', chequeId)
+      .select('id');
+    const txIds = txs.map((tx) => Number(tx.id)).filter((id) => id > 0);
+    if (!txIds.length) {
+      return;
+    }
+    const drafts = await this.bankRecModel()
+      .query(trx)
+      .where('status', BANK_REC_STATUS.DRAFT)
+      .select('id');
+    const draftIds = drafts.map((row) => Number(row.id)).filter((id) => id > 0);
+    if (!draftIds.length) {
+      return;
+    }
+    await this.bankRecLineModel()
+      .query(trx)
+      .whereIn('account_transaction_id', txIds)
+      .whereIn('reconciliation_id', draftIds)
+      .delete();
   }
 
   private async requireBank(bankAccountId: number) {

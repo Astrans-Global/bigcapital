@@ -89,6 +89,22 @@ export function useRealizePdCheque(
   });
 }
 
+export function useUndoRealizePdCheque(
+  props?: UseMutationOptions<void, Error, number>,
+) {
+  const client = useQueryClient();
+  const apiRequest = useApiRequest();
+  return useMutation({
+    ...props,
+    mutationFn: (id) =>
+      apiRequest.post(`pd-cheques/${id}/undo-realize`).then((res) => res.data),
+    onSuccess: (...args) => {
+      invalidate(client);
+      props?.onSuccess?.(...args);
+    },
+  });
+}
+
 export function useReturnPdCheque(
   props?: UseMutationOptions<void, Error, number>,
 ) {

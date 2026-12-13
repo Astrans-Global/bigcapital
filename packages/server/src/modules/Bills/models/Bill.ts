@@ -28,6 +28,8 @@ export class Bill extends TenantBaseModel {
   public allocatedCostAmount: number;
   public isInclusiveTax: boolean;
   public taxAmountWithheld: number;
+  /** VAT on this bill that cannot be claimed. Default 0. */
+  public disallowedVatAmount: number;
   public exchangeRate: number;
   public vendorId: number;
   public billNumber: string;

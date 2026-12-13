@@ -5,6 +5,7 @@ import {
   IsBoolean,
   IsDateString,
   IsEnum,
+  IsIn,
   IsInt,
   IsNotEmpty,
   IsNumber,
@@ -156,6 +157,15 @@ export class CommandVendorCreditDto {
     example: 1,
   })
   adjustment?: number;
+
+  @IsOptional()
+  @IsIn(['credit', 'debit'])
+  @ApiProperty({
+    description: 'Credit (stock return) or debit (bill adjustment, no stock)',
+    example: 'credit',
+    enum: ['credit', 'debit'],
+  })
+  noteKind?: 'credit' | 'debit';
 }
 
 export class CreateVendorCreditDto extends CommandVendorCreditDto {}

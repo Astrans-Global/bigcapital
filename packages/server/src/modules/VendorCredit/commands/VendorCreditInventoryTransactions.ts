@@ -21,6 +21,10 @@ export class VendorCreditInventoryTransactions {
     vendorCredit: VendorCredit,
     trx: Knex.Transaction,
   ): Promise<void> => {
+    // A debit note adjusts the bill. It does not return stock.
+    if (vendorCredit.noteKind === 'debit') {
+      return;
+    }
     // Loads the inventory items entries of the given sale invoice.
     const inventoryEntries =
       await this.itemsEntriesService.filterInventoryEntries(

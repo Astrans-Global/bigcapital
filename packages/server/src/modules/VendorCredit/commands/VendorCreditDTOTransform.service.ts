@@ -78,6 +78,7 @@ export class VendorCreditDTOTransformService {
       currencyCode: vendorCurrencyCode,
       exchangeRate: vendorCreditDTO.exchangeRate || 1,
       vendorCreditNumber,
+      noteKind: vendorCreditDTO.noteKind === 'debit' ? 'debit' : 'credit',
       entries,
       ...(vendorCreditDTO.open &&
         !oldVendorCredit?.openedAt && {

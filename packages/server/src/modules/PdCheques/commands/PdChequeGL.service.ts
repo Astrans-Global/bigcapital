@@ -100,6 +100,14 @@ export class PdChequeGLService {
     );
   }
 
+  public async revertRealizeEntries(chequeId: number, trx?: Knex.Transaction) {
+    await this.ledgerStorage.deleteByReference(
+      chequeId,
+      PD_CHEQUE_TX.REALIZE,
+      trx,
+    );
+  }
+
   public async rewriteReceiveEntries(chequeId: number, trx?: Knex.Transaction) {
     await this.revertReceiveEntries(chequeId, trx);
     await this.writeReceiveEntries(chequeId, trx);

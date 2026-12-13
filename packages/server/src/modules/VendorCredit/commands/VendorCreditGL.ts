@@ -8,6 +8,8 @@ export class VendorCreditGL {
   private APAccountId: number;
   private purchaseDiscountAccountId: number;
   private otherExpensesAccountId: number;
+  private taxPayableAccountId: number;
+  private vatAmount = 0;
 
   constructor(private vendorCredit: VendorCredit) {}
 
@@ -42,6 +44,24 @@ export class VendorCreditGL {
   }
 
   /**
+   * VAT in document currency. Local amount is applied with the note's
+   * exchange rate. Credit notes credit tax payable; debit notes debit it.
+   */
+  public setVat(vatAmount: number, taxPayableAccountId: number) {
+    this.vatAmount = Number(vatAmount) || 0;
+    this.taxPayableAccountId = taxPayableAccountId;
+    return this;
+  }
+
+  private get vatLocal() {
+    return this.vatAmount * (this.vendorCredit.exchangeRate || 1);
+  }
+
+  private get isDebitNote() {
+    return this.vendorCredit.noteKind === 'debit';
+  }
+
+  /**
    * Retrieve the vendor credit GL common entry.
    * @param {IVendorCredit} vendorCredit
    */
@@ -72,11 +92,28 @@ export class VendorCreditGL {
 
     return {
       ...commonEntity,
-      debit: this.vendorCredit.totalLocal,
+      debit: this.vendorCredit.totalLocal + this.vatLocal,
       accountId: this.APAccountId,
       contactId: this.vendorCredit.vendorId,
       accountNormal: AccountNormal.CREDIT,
       index: 1,
+    };
+  }
+
+  /**
+   * Credits VAT Paid on a supplier credit note (input VAT given back).
+   */
+  public get taxEntry(): ILedgerEntry | null {
+    if (!this.vatLocal) {
+      return null;
+    }
+    return {
+      ...this.vendorCreditGLCommonEntry,
+      credit: this.vatLocal,
+      accountId: this.taxPayableAccountId,
+      accountNormal: AccountNormal.CREDIT,
+      index: 1,
+      indexGroup: 30,
     };
   }
 
@@ -152,8 +189,25 @@ export class VendorCreditGL {
     );
     const discountEntry = this.discountEntry;
     const adjustmentEntry = this.adjustmentEntry;
+    const taxEntry = this.taxEntry;
 
-    return [payableEntry, discountEntry, adjustmentEntry, ...itemsEntries];
+    const creditStyle = [
+      payableEntry,
+      discountEntry,
+      adjustmentEntry,
+      ...itemsEntries,
+      ...(taxEntry ? [taxEntry] : []),
+    ];
+
+    // A debit note is the opposite journal and does not move stock.
+    if (!this.isDebitNote) {
+      return creditStyle;
+    }
+    return creditStyle.map((entry) => ({
+      ...entry,
+      debit: entry.credit,
+      credit: entry.debit,
+    }));
   }
 
   /**

@@ -30,6 +30,7 @@ const BillFormSchema = Yup.object().shape({
   branch_id: Yup.string(),
   warehouse_id: Yup.string(),
   exchange_rate: Yup.number(),
+  disallowed_vat_amount: Yup.number().nullable().min(0),
   entries: Yup.array().of(
     Yup.object().shape({
       quantity: Yup.number()

@@ -57,6 +57,7 @@ export const defaultVendorsCreditNote = {
   discount: '',
   discount_type: 'amount',
   adjustment: '',
+  note_kind: 'credit',
 };
 
 /**

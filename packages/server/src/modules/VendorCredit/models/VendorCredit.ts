@@ -28,6 +28,11 @@ export class VendorCredit extends TenantBaseModel {
   vendorCreditNumber: string;
 
   referenceNo: string;
+  /**
+   * `credit` returns stock and reverses a purchase.
+   * `debit` adjusts a bill upward and does not move stock.
+   */
+  noteKind: string;
   refundedAmount: number;
   invoicedAmount: number;
   adjustment: number;

@@ -106,6 +106,7 @@ export class BillDTOTransformer {
       currencyCode: vendor.currencyCode,
       exchangeRate: billDTO.exchangeRate || 1,
       billNumber,
+      disallowedVatAmount: Number(billDTO.disallowedVatAmount) || 0,
       entries,
       // Avoid rewrite the open date in edit mode when already opened.
       ...(billDTO.open &&

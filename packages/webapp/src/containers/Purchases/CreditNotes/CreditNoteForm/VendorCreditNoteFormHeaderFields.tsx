@@ -7,6 +7,7 @@ import {
   InputGroup,
   Position,
   ControlGroup,
+  HTMLSelect,
 } from '@blueprintjs/core';
 import { DateInput } from '@blueprintjs/datetime';
 import { FastField, ErrorMessage, useFormikContext } from 'formik';
@@ -172,6 +173,28 @@ function VendorCreditNoteFormHeaderFieldsInner({
         fastField
       >
         <FInputGroup name={'reference_no'} minimal={true} fastField />
+      </FFormGroup>
+
+      <FFormGroup
+        name={'note_kind'}
+        label={'Kind'}
+        inline={true}
+        fastField
+      >
+        <FastField name={'note_kind'}>
+          {({ field, form }) => (
+            <HTMLSelect
+              value={field.value || 'credit'}
+              onChange={(event) =>
+                form.setFieldValue('note_kind', event.target.value)
+              }
+              fill
+            >
+              <option value="credit">Credit note (return stock)</option>
+              <option value="debit">Debit note (no stock)</option>
+            </HTMLSelect>
+          )}
+        </FastField>
       </FFormGroup>
     </Stack>
   );

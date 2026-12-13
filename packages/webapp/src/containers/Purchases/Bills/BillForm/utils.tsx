@@ -76,6 +76,7 @@ export const defaultBill = {
   // Discount
   discount: '',
   discount_type: 'amount',
+  disallowed_vat_amount: '',
 
   // Single bill-wide tax rate (applied to every line under the hood) --
   // GRN VAT is one flat rate for the whole bill, never picked per line.
@@ -174,6 +175,7 @@ export const transformFormValuesToRequest = (values) => {
 
   return {
     ...R.omit(['bill_tax_rate_id', 'inclusive_exclusive_tax'], values),
+    disallowed_vat_amount: toSafeNumber(values.disallowed_vat_amount),
     entries: transformEntriesToSubmit(entries),
     open: false,
     attachments,

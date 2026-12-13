@@ -57,6 +57,13 @@ export class ApplyVendorCreditToBillsService {
       .findById(vendorCreditId)
       .throwIfNotFound();
 
+    if (vendorCredit.noteKind === 'debit') {
+      throw new ServiceError(
+        ERRORS.VENDOR_DEBIT_NOTE_NOT_APPLIED,
+        'A supplier debit note adjusts the bill on its own journal. It is not applied to a bill.',
+      );
+    }
+
     // Transfomes credit apply to bills DTO to model object.
     const vendorCreditAppliedModel = this.transformApplyDTOToModel(
       applyCreditToBillsDTO,

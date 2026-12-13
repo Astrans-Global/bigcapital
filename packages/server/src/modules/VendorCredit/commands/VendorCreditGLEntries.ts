@@ -5,6 +5,9 @@ import { Inject, Injectable } from '@nestjs/common';
 import { AccountRepository } from '@/modules/Accounts/repositories/Account.repository';
 import { VendorCredit } from '../models/VendorCredit';
 import { TenantModelProxy } from '@/modules/System/models/TenantBaseModel';
+import { SETTINGS_PROVIDER } from '@/modules/Settings/Settings.types';
+import { SettingsStore } from '@/modules/Settings/SettingsStore';
+import { computeVendorCreditVat } from '../ComputeVendorCreditVat';
 
 @Injectable()
 export class VendorCreditGLEntries {
@@ -14,6 +17,9 @@ export class VendorCreditGLEntries {
 
     @Inject(VendorCredit.name)
     private readonly vendorCreditModel: TenantModelProxy<typeof VendorCredit>,
+
+    @Inject(SETTINGS_PROVIDER)
+    private readonly settingsStore: () => SettingsStore,
   ) {}
 
   /**
@@ -44,11 +50,24 @@ export class VendorCreditGLEntries {
     // Retrieve the other expenses account.
     const otherExpensesAccount =
       await this.accountRepository.findOrCreateOtherExpensesAccount({}, trx);
+    const taxPayableAccount =
+      await this.accountRepository.findOrCreateTaxPayable({}, trx);
+
+    const settings = await this.settingsStore();
+    const configuredRate = Number(
+      settings.get(
+        { group: 'astrans_ops', key: 'default_vat_rate_percent' },
+        18,
+      ),
+    );
+    const vatRate = Number.isFinite(configuredRate) ? configuredRate : 18;
+    const vat = computeVendorCreditVat(vendorCredit, vatRate);
 
     const vendorCreditLedger = new VendorCreditGL(vendorCredit)
       .setAPAccountId(APAccount.id)
       .setPurchaseDiscountAccountId(purchaseDiscountAccount.id)
       .setOtherExpensesAccountId(otherExpensesAccount.id)
+      .setVat(vat.vatAmount, taxPayableAccount.id)
       .getVendorCreditLedger();
 
     // Commits the ledger entries to the storage.

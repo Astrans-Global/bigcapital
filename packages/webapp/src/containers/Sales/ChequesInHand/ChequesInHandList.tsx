@@ -39,6 +39,7 @@ import {
   useCustomerAreas,
   useCustomers,
   useReturnPdCheque,
+  useUndoRealizePdCheque,
   useExportPdCheques,
 } from '@/hooks/query';
 import { withDialogActions } from '@/containers/Dialog/withDialogActions';
@@ -50,11 +51,18 @@ const STATUSES = ['pending', 'deposited', 'realized', 'returned'];
 
 function ActionMenuList({
   row: { original },
-  payload: { onDeposit, onRealize, onReturn },
+  payload: { onDeposit, onRealize, onReturn, onUndoRealize },
 }) {
   const status = original.status;
   return (
     <Menu>
+      {status === 'realized' && (
+        <MenuItem
+          text="Marked realized by mistake"
+          intent={Intent.DANGER}
+          onClick={safeCallback(onUndoRealize, original)}
+        />
+      )}
       {(status === 'pending' || status === 'deposited') && (
         <>
           {status === 'pending' && (
@@ -80,10 +88,7 @@ function ActionMenuList({
 }
 
 function TableActionsCell(props) {
-  if (
-    props.row.original.status === 'realized' ||
-    props.row.original.status === 'returned'
-  ) {
+  if (props.row.original.status === 'returned') {
     return null;
   }
   return (
@@ -174,12 +179,15 @@ function ChequesInHandListInner({ openDialog }) {
   const [statuses, setStatuses] = useState([]);
   const [chequeNo, setChequeNo] = useState('');
   const [returnTarget, setReturnTarget] = useState(null);
+  const [undoTarget, setUndoTarget] = useState(null);
 
   const { data: areas } = useCustomerAreas();
   const { data: customersData } = useCustomers({ page_size: 10000 });
   const customers = customersData?.data || [];
   const { mutateAsync: returnCheque, isLoading: isReturning } =
     useReturnPdCheque();
+  const { mutateAsync: undoRealize, isLoading: isUndoing } =
+    useUndoRealizePdCheque();
   const exporters = useExportPdCheques();
 
   const query = {
@@ -399,6 +407,7 @@ function ChequesInHandListInner({ openDialog }) {
               onDeposit: handleDeposit,
               onRealize: handleRealize,
               onReturn: setReturnTarget,
+              onUndoRealize: setUndoTarget,
             }}
             ContextMenu={ActionMenuList}
           />
@@ -428,6 +437,39 @@ function ChequesInHandListInner({ openDialog }) {
         }}
       >
         <p>{intl.get('the_cheque_has_been_returned')}</p>
+      </Alert>
+      <Alert
+        cancelButtonText={<T id={'cancel'} />}
+        confirmButtonText="Marked realized by mistake"
+        icon="warning-sign"
+        intent={Intent.DANGER}
+        isOpen={!!undoTarget}
+        loading={isUndoing}
+        onCancel={() => setUndoTarget(null)}
+        onConfirm={() => {
+          undoRealize(undoTarget.id)
+            .then(() => {
+              AppToaster.show({
+                message:
+                  'The realize entry was removed and the cheque was marked returned.',
+                intent: Intent.SUCCESS,
+              });
+            })
+            .catch(() => {
+              AppToaster.show({
+                message:
+                  'This cheque could not be corrected. If it sits in a closed bank reconciliation, reopen that reconciliation first.',
+                intent: Intent.DANGER,
+              });
+            })
+            .finally(() => setUndoTarget(null));
+        }}
+      >
+        <p>
+          This removes the realize journal and marks the cheque returned, the
+          same as a return before it was realized. It is blocked when a closed
+          bank reconciliation contains that bank line.
+        </p>
       </Alert>
     </DashboardInsider>
   );

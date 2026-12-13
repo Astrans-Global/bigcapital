@@ -20,6 +20,7 @@ const getSchema = Yup.object().shape({
   branch_id: Yup.string(),
   warehouse_id: Yup.string(),
   exchange_rate: Yup.number(),
+  note_kind: Yup.string().oneOf(['credit', 'debit']),
   entries: Yup.array().of(
     Yup.object().shape({
       quantity: Yup.number()

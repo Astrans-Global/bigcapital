@@ -30,6 +30,8 @@ import { VendorCreditsExportable } from './commands/VendorCreditsExportable';
 import { VendorCreditsImportable } from './commands/VendorCreditsImportable';
 import { BulkDeleteVendorCreditsService } from './BulkDeleteVendorCredits.service';
 import { ValidateBulkDeleteVendorCreditsService } from './ValidateBulkDeleteVendorCredits.service';
+import { RecordVendorCreditVatService } from './RecordVendorCreditVat.service';
+import { VendorCreditVatSubscriber } from './subscribers/VendorCreditVatSubscriber';
 
 @Module({
   imports: [
@@ -58,6 +60,8 @@ import { ValidateBulkDeleteVendorCreditsService } from './ValidateBulkDeleteVend
     OpenVendorCreditService,
     VendorCreditGLEntries,
     VendorCreditGlEntriesSubscriber,
+    RecordVendorCreditVatService,
+    VendorCreditVatSubscriber,
     VendorCreditInventoryTransactions,
     VendorCreditInventoryTransactionsSubscriber,
     VendorCreditAutoSerialSubscriber,

@@ -197,8 +197,12 @@ function addSummarySheet(workbook: ExcelJS.Workbook, report: VatScheduleReport) 
     ['Inclusive (non-TIN) supplies', report.summary.inclusiveSupplies],
     ['Inclusive output VAT', report.summary.inclusiveVat],
     ['Output VAT', report.summary.outputVat],
-    ['Issued credit-note VAT (S04)', report.summary.issuedCreditNoteVat],
+    ['Issued credit-note VAT (S04, Issued by Me = Y)', report.summary.issuedCreditNoteVat],
     ['Local input VAT (S02)', report.summary.inputVat],
+    ['Disallowed VAT', report.summary.disallowedVat],
+    ['Supplier credit-note VAT (Issued by Me = N)', report.summary.supplierCreditNoteVat],
+    ['Supplier debit-note VAT (Issued by Me = N)', report.summary.supplierDebitNoteVat],
+    ['Imports, exports, deemed input', 'Nothing to file'],
     [
       report.summary.netPayable >= 0
         ? 'Net VAT payable'
@@ -304,7 +308,7 @@ export async function buildVatScheduleWorkbook(
   addLineSheet(
     workbook,
     'S04 Credit notes',
-    'S04 Issued credit notes',
+    'S04 Credit and debit notes',
     s04Columns,
     withFlags(report.s04 as VatScheduleS04Line[]),
     ['valueOfNote', 'vatAmount'],

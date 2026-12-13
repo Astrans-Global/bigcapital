@@ -1,6 +1,7 @@
 // @ts-nocheck
 import styled from 'styled-components';
-import { useFormikContext } from 'formik';
+import { useFormikContext, FastField } from 'formik';
+import { FormGroup, InputGroup } from '@blueprintjs/core';
 import {
   TotalLines,
   TotalLine,
@@ -51,6 +52,18 @@ export function BillFormFooterRight() {
         discountAmount={discountAmount}
       />
       <BillTaxRateTotalLine />
+      <FormGroup label="Disallowed VAT" labelFor="disallowed_vat_amount">
+        <FastField name="disallowed_vat_amount">
+          {({ field }) => (
+            <InputGroup
+              {...field}
+              id="disallowed_vat_amount"
+              placeholder="0.00"
+              value={field.value ?? ''}
+            />
+          )}
+        </FastField>
+      </FormGroup>
       <AdjustmentTotalLine adjustmentAmount={adjustmentAmount} />
       {taxEntries.map((tax, index) => (
         <TotalLine

@@ -5,6 +5,9 @@ import { RecordSaleInvoiceVatFromInvoiceService } from '@/modules/SaleInvoiceVat
 import { BillVatRecord } from '@/modules/GrnVat/models/BillVatRecord.model';
 import { CreditNote } from '@/modules/CreditNotes/models/CreditNote';
 import { CreditNoteAppliedInvoice } from '@/modules/CreditNotesApplyInvoice/models/CreditNoteAppliedInvoice';
+import { VendorCredit } from '@/modules/VendorCredit/models/VendorCredit';
+import { VendorCreditVatRecord } from '@/modules/VendorCredit/models/VendorCreditVatRecord.model';
+import { VendorCreditAppliedBill } from '@/modules/VendorCreditsApplyBills/models/VendorCreditAppliedBill';
 import { TenantModelProxy } from '@/modules/System/models/TenantBaseModel';
 import { VatScheduleQueryDto } from './VatScheduleQuery.dto';
 import {
@@ -41,6 +44,19 @@ export class VatScheduleRepository {
     @Inject(CreditNoteAppliedInvoice.name)
     private readonly appliedInvoiceModel: TenantModelProxy<
       typeof CreditNoteAppliedInvoice
+    >,
+
+    @Inject(VendorCredit.name)
+    private readonly vendorCreditModel: TenantModelProxy<typeof VendorCredit>,
+
+    @Inject(VendorCreditVatRecord.name)
+    private readonly supplierVatModel: TenantModelProxy<
+      typeof VendorCreditVatRecord
+    >,
+
+    @Inject(VendorCreditAppliedBill.name)
+    private readonly appliedBillModel: TenantModelProxy<
+      typeof VendorCreditAppliedBill
     >,
 
     private readonly recordSaleVat: RecordSaleInvoiceVatFromInvoiceService,
@@ -153,12 +169,14 @@ export class VatScheduleRepository {
         valueOfSupply: money2(row.taxableAmount),
         vatAmount: money2(row.vatAmount),
         vatRatePercent: money2(row.vatRatePercent),
-        disallowedVatAmount: 0,
+        disallowedVatAmount: money2(
+          bill?.disallowedVatAmount || bill?.disallowed_vat_amount || 0,
+        ),
         flags,
       };
     });
 
-    const s04: VatScheduleS04Line[] = creditNotes.map((note, index) => {
+    const issuedNotes: VatScheduleS04Line[] = creditNotes.map((note) => {
       const customer = (note as any).customer;
       const tin = String(customer?.tinNumber || customer?.tin_number || '');
       const applied = appliedByCredit.get(note.id);
@@ -175,7 +193,7 @@ export class VatScheduleRepository {
         flags.push('Missing original invoice no');
       }
       return {
-        serialNo: index + 1,
+        serialNo: 0,
         tin,
         invoiceDate,
         invoiceNo,
@@ -189,6 +207,12 @@ export class VatScheduleRepository {
         issuedByMe: 'Y',
         flags,
       };
+    });
+
+    const supplierNotes = await this.supplierNoteLines(fromDate, toDate);
+    const s04 = [...issuedNotes, ...supplierNotes];
+    s04.forEach((line, index) => {
+      line.serialNo = index + 1;
     });
 
     const summary = this.summarize(
@@ -235,6 +259,88 @@ export class VatScheduleRepository {
         await this.recordSaleVat.recordVatForInvoice(invoice.id);
       }
     }
+  }
+
+  private async supplierNoteLines(
+    fromDate: string,
+    toDate: string,
+  ): Promise<VatScheduleS04Line[]> {
+    const notes = await this.vendorCreditModel()
+      .query()
+      .modify('published')
+      .whereBetween('vendor_credit_date', [fromDate, toDate])
+      .withGraphFetched('vendor')
+      .orderBy('vendor_credit_date', 'ASC')
+      .orderBy('id', 'ASC');
+    if (!notes.length) {
+      return [];
+    }
+
+    const ids = notes.map((note) => note.id);
+    const snapshots = await this.supplierVatModel()
+      .query()
+      .whereIn('vendor_credit_id', ids);
+    const vatById = new Map(
+      snapshots.map((row) => [Number(row.vendorCreditId), row]),
+    );
+
+    const appliedRows = await this.appliedBillModel()
+      .query()
+      .whereIn('vendor_credit_id', ids)
+      .withGraphFetched('bill')
+      .orderBy('id', 'ASC');
+    const billByNote = new Map<number, { invoiceNo: string; invoiceDate: string }>();
+    appliedRows.forEach((row) => {
+      if (billByNote.has(row.vendorCreditId)) {
+        return;
+      }
+      const bill = row.bill as any;
+      billByNote.set(row.vendorCreditId, {
+        invoiceNo: bill?.referenceNo || bill?.reference_no || bill?.billNumber || bill?.bill_number || '',
+        invoiceDate: isoDate(bill?.billDate || bill?.bill_date),
+      });
+    });
+
+    return notes.map((note) => {
+      const vendor = (note as any).vendor;
+      const snapshot = vatById.get(Number(note.id));
+      const applied = billByNote.get(note.id);
+      const tin = String(vendor?.tinNumber || vendor?.tin_number || '');
+      const invoiceNo =
+        applied?.invoiceNo ||
+        snapshot?.originalBillNo ||
+        note.referenceNo ||
+        '';
+      const flags: string[] = [];
+      if (!tin) {
+        flags.push('Missing TIN');
+      }
+      if (!invoiceNo) {
+        flags.push('Missing original invoice no');
+      }
+      if (!snapshot) {
+        flags.push('VAT not on this note');
+      }
+      const kind = (snapshot?.noteKind || note.noteKind) === 'debit' ? 'Debit' : 'Credit';
+      const valueOfNote = snapshot
+        ? money2(snapshot.taxableAmount)
+        : money2(
+            Number(note.subtotal || 0) - Number((note as any).discountAmount || 0),
+          );
+      return {
+        serialNo: 0,
+        tin,
+        invoiceDate: applied?.invoiceDate || '',
+        invoiceNo,
+        noteKind: kind as 'Credit' | 'Debit',
+        noteDate: isoDate(note.vendorCreditDate),
+        noteNo: note.vendorCreditNumber || '',
+        valueOfNote,
+        vatAmount: snapshot ? money2(snapshot.vatAmount) : 0,
+        issuedByMe: 'N' as const,
+        flags,
+      };
+    });
   }
 
   private async loadAppliedInvoices(creditNoteIds: number[]) {
@@ -328,10 +434,31 @@ export class VatScheduleRepository {
       inclusiveRamis.reduce((sum, line) => sum + line.vatAmount, 0),
     );
     const inputVat = money2(s02.reduce((sum, line) => sum + line.vatAmount, 0));
+    const disallowedVat = money2(
+      s02.reduce((sum, line) => sum + line.disallowedVatAmount, 0),
+    );
     const issuedCreditNoteVat = money2(
-      s04.reduce((sum, line) => sum + line.vatAmount, 0),
+      s04
+        .filter((line) => line.issuedByMe === 'Y')
+        .reduce((sum, line) => sum + line.vatAmount, 0),
+    );
+    const supplierCreditNoteVat = money2(
+      s04
+        .filter(
+          (line) => line.issuedByMe === 'N' && line.noteKind === 'Credit',
+        )
+        .reduce((sum, line) => sum + line.vatAmount, 0),
+    );
+    const supplierDebitNoteVat = money2(
+      s04
+        .filter((line) => line.issuedByMe === 'N' && line.noteKind === 'Debit')
+        .reduce((sum, line) => sum + line.vatAmount, 0),
     );
     const outputVat = money2(vatCustomerVat + inclusiveVat);
+    // output − notes you issued − (local input − disallowed − supplier credits + supplier debits)
+    const claimableInput = money2(
+      inputVat - disallowedVat - supplierCreditNoteVat + supplierDebitNoteVat,
+    );
     return {
       vatCustomerSupplies,
       vatCustomerVat,
@@ -339,8 +466,11 @@ export class VatScheduleRepository {
       inclusiveVat,
       outputVat,
       inputVat,
+      disallowedVat,
       issuedCreditNoteVat,
-      netPayable: money2(outputVat - issuedCreditNoteVat - inputVat),
+      supplierCreditNoteVat,
+      supplierDebitNoteVat,
+      netPayable: money2(outputVat - issuedCreditNoteVat - claimableInput),
       s01VatCustomerCount: vatCustomers.length,
       s01InclusiveCount: inclusiveDetail.length,
       s02Count: s02.length,

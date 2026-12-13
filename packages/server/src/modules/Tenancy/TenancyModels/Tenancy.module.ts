@@ -13,6 +13,7 @@ import { ItemPriceLot } from '@/modules/ItemPriceLots/models/ItemPriceLot.model'
 import { ItemPriceLotReceipt } from '@/modules/ItemPriceLots/models/ItemPriceLotReceipt.model';
 import { ItemPriceLotReservation } from '@/modules/ItemPriceLots/models/ItemPriceLotReservation.model';
 import { BillVatRecord } from '@/modules/GrnVat/models/BillVatRecord.model';
+import { VendorCreditVatRecord } from '@/modules/VendorCredit/models/VendorCreditVatRecord.model';
 import { SaleInvoiceVatRecord } from '@/modules/SaleInvoiceVat/models/SaleInvoiceVatRecord.model';
 import { SaleInvoiceLinePnl } from '@/modules/SecondaryPnl/models/SaleInvoiceLinePnl.model';
 import { CustomerArea } from '@/modules/CustomerAreas/models/CustomerArea.model';
@@ -69,6 +70,7 @@ const models = [
   ItemPriceLotReceipt,
   ItemPriceLotReservation,
   BillVatRecord,
+  VendorCreditVatRecord,
   SaleInvoiceVatRecord,
   SaleInvoiceLinePnl,
   CustomerArea,
