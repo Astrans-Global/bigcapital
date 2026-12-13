@@ -13,7 +13,7 @@ import { ServiceError } from '@/modules/Items/ServiceError';
 import { ACCOUNT_TYPE } from '@/constants/accounts';
 import { PdChequeGLService } from './PdChequeGL.service';
 import { PdChequeInvoiceSync } from './PdChequeInvoiceSync.service';
-import { ERRORS, PD_CHEQUE_STATUS } from '../constants';
+import { ERRORS, PD_CHEQUE_STATUS, PD_CHEQUE_TX } from '../constants';
 import { BankReconciliationLockService } from '@/modules/BankReconciliation/commands/BankReconciliationLock.service';
 
 @Injectable()
