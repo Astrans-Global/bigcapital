@@ -10,15 +10,14 @@ function ShortcutBox({ title, link, description, icon }) {
   return (
     <Link className="homepage-tiles__tile" to={link}>
       {icon ? (
-        <Icon
-          className="homepage-tiles__icon"
-          icon={icon}
-          iconSize={28}
-          color="currentColor"
-        />
+        <span className="homepage-tiles__media">
+          <Icon icon={icon} iconSize={96} color="currentColor" />
+        </span>
       ) : null}
-      <div className="homepage-tiles__name">{title}</div>
-      <p className="homepage-tiles__desc">{description}</p>
+      <span className="homepage-tiles__copy">
+        <span className="homepage-tiles__name">{title}</span>
+        <span className="homepage-tiles__desc">{description}</span>
+      </span>
     </Link>
   );
 }
