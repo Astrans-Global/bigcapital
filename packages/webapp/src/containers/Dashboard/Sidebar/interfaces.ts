@@ -64,6 +64,12 @@ export type ISidebarMenuItem =
 export enum ISidebarMenuOverlayIds {
   Items = 'Items',
   Reports = 'Reports',
+  ReportsAccounting = 'ReportsAccounting',
+  ReportsSales = 'ReportsSales',
+  ReportsPurchases = 'ReportsPurchases',
+  ReportsInventory = 'ReportsInventory',
+  ReportsTax = 'ReportsTax',
+  ReportsCollections = 'ReportsCollections',
   Sales = 'Sales',
   Purchases = 'Purchases',
   Financial = 'Financial',
@@ -72,6 +78,16 @@ export enum ISidebarMenuOverlayIds {
   Expenses = 'Expenses',
   Projects = 'Projects',
 }
+
+/** Nested report topics return to the Reports list. Display only. */
+export const SidebarReportTopicParent = {
+  [ISidebarMenuOverlayIds.ReportsAccounting]: ISidebarMenuOverlayIds.Reports,
+  [ISidebarMenuOverlayIds.ReportsSales]: ISidebarMenuOverlayIds.Reports,
+  [ISidebarMenuOverlayIds.ReportsPurchases]: ISidebarMenuOverlayIds.Reports,
+  [ISidebarMenuOverlayIds.ReportsInventory]: ISidebarMenuOverlayIds.Reports,
+  [ISidebarMenuOverlayIds.ReportsTax]: ISidebarMenuOverlayIds.Reports,
+  [ISidebarMenuOverlayIds.ReportsCollections]: ISidebarMenuOverlayIds.Reports,
+};
 
 export enum ISidebarSubscriptionAbility {
   Expired = 'SubscriptionExpired',

@@ -693,254 +693,314 @@ export const SidebarMenu = [
     overlayId: ISidebarMenuOverlayIds.Reports,
     children: [
       {
-        text: <T id={'sidebar.reports'} />,
-        type: ISidebarMenuItemType.Group,
+        text: 'Accounting reports',
+        type: ISidebarMenuItemType.Overlay,
+        overlayId: ISidebarMenuOverlayIds.ReportsAccounting,
         children: [
           {
-            text: <T id={'sidebar.balance_sheet'} />,
-            href: '/financial-reports/balance-sheet',
-            type: ISidebarMenuItemType.Link,
-            permission: {
-              subject: AbilitySubject.Report,
-              ability: ReportsAction.READ_BALANCE_SHEET,
-            },
+            text: 'Statements',
+            type: ISidebarMenuItemType.Group,
+            children: [
+              {
+                text: <T id={'sidebar.balance_sheet'} />,
+                href: '/financial-reports/balance-sheet',
+                type: ISidebarMenuItemType.Link,
+                permission: {
+                  subject: AbilitySubject.Report,
+                  ability: ReportsAction.READ_BALANCE_SHEET,
+                },
+              },
+              {
+                text: <T id={'sidebar.trial_balance_sheet'} />,
+                href: '/financial-reports/trial-balance-sheet',
+                type: ISidebarMenuItemType.Link,
+                permission: {
+                  subject: AbilitySubject.Report,
+                  ability: ReportsAction.READ_TRIAL_BALANCE_SHEET,
+                },
+              },
+              {
+                text: <T id={'sidebar.profit_loss_sheet'} />,
+                href: '/financial-reports/profit-loss-sheet',
+                type: ISidebarMenuItemType.Link,
+                permission: {
+                  subject: AbilitySubject.Report,
+                  ability: ReportsAction.READ_PROFIT_LOSS,
+                },
+              },
+              {
+                text: <T id={'sidebar.cash_flow_statement'} />,
+                href: '/financial-reports/cash-flow',
+                type: ISidebarMenuItemType.Link,
+                permission: {
+                  subject: AbilitySubject.Report,
+                  ability: ReportsAction.READ_CASHFLOW_ACCOUNT_TRANSACTION,
+                },
+              },
+            ],
           },
           {
-            text: <T id={'sidebar.trial_balance_sheet'} />,
-            href: '/financial-reports/trial-balance-sheet',
-            type: ISidebarMenuItemType.Link,
-            permission: {
-              subject: AbilitySubject.Report,
-              ability: ReportsAction.READ_TRIAL_BALANCE_SHEET,
-            },
+            text: 'Ledgers',
+            type: ISidebarMenuItemType.Group,
+            children: [
+              {
+                text: <T id={'sidebar.journal'} />,
+                href: '/financial-reports/journal-sheet',
+                type: ISidebarMenuItemType.Link,
+                permission: {
+                  subject: AbilitySubject.Report,
+                  ability: ReportsAction.READ_JOURNAL,
+                },
+              },
+              {
+                text: <T id={'sidebar.general_ledger'} />,
+                href: '/financial-reports/general-ledger',
+                type: ISidebarMenuItemType.Link,
+                permission: {
+                  subject: AbilitySubject.Report,
+                  ability: ReportsAction.READ_GENERAL_LEDGET,
+                },
+              },
+            ],
           },
           {
-            text: <T id={'sidebar.journal'} />,
-            href: '/financial-reports/journal-sheet',
-            type: ISidebarMenuItemType.Link,
-            permission: {
-              subject: AbilitySubject.Report,
-              ability: ReportsAction.READ_JOURNAL,
-            },
-          },
-          {
-            text: <T id={'sidebar.general_ledger'} />,
-            href: '/financial-reports/general-ledger',
-            type: ISidebarMenuItemType.Link,
-            permission: {
-              subject: AbilitySubject.Report,
-              ability: ReportsAction.READ_GENERAL_LEDGET,
-            },
-          },
-          {
-            text: <T id={'sidebar.profit_loss_sheet'} />,
-            href: '/financial-reports/profit-loss-sheet',
-            type: ISidebarMenuItemType.Link,
-            permission: {
-              subject: AbilitySubject.Report,
-              ability: ReportsAction.READ_PROFIT_LOSS,
-            },
-          },
-          {
-            text: <T id={'sidebar.cash_flow_statement'} />,
-            href: '/financial-reports/cash-flow',
-            type: ISidebarMenuItemType.Link,
-            permission: {
-              subject: AbilitySubject.Report,
-              ability: ReportsAction.READ_CASHFLOW_ACCOUNT_TRANSACTION,
-            },
-          },
-          {
-            text: <T id={'outstanding_aging_summary'} />,
-            href: '/financial-reports/outstanding-aging-summary',
-            type: ISidebarMenuItemType.Link,
-            permission: {
-              subject: AbilitySubject.Report,
-              ability: ReportsAction.READ_AR_AGING_SUMMARY,
-            },
-          },
-          {
-            text: <T id={'rd_outstanding_aging_summary'} />,
-            href: '/financial-reports/rd-outstanding-aging-summary',
-            type: ISidebarMenuItemType.Link,
-            permission: {
-              subject: AbilitySubject.Report,
-              ability: ReportsAction.READ_AR_AGING_SUMMARY,
-            },
-          },
-          {
-            text: <T id={'sidebar.ap_aging_summary'} />,
-            href: '/financial-reports/payable-aging-summary',
-            type: ISidebarMenuItemType.Link,
-            permission: {
-              subject: AbilitySubject.Report,
-              ability: ReportsAction.READ_AP_AGING_SUMMARY,
-            },
+            text: 'Aging',
+            type: ISidebarMenuItemType.Group,
+            children: [
+              {
+                text: <T id={'outstanding_aging_summary'} />,
+                href: '/financial-reports/outstanding-aging-summary',
+                type: ISidebarMenuItemType.Link,
+                permission: {
+                  subject: AbilitySubject.Report,
+                  ability: ReportsAction.READ_AR_AGING_SUMMARY,
+                },
+              },
+              {
+                text: <T id={'rd_outstanding_aging_summary'} />,
+                href: '/financial-reports/rd-outstanding-aging-summary',
+                type: ISidebarMenuItemType.Link,
+                permission: {
+                  subject: AbilitySubject.Report,
+                  ability: ReportsAction.READ_AR_AGING_SUMMARY,
+                },
+              },
+              {
+                text: <T id={'sidebar.ap_aging_summary'} />,
+                href: '/financial-reports/payable-aging-summary',
+                type: ISidebarMenuItemType.Link,
+                permission: {
+                  subject: AbilitySubject.Report,
+                  ability: ReportsAction.READ_AP_AGING_SUMMARY,
+                },
+              },
+            ],
           },
         ],
       },
       {
-        text: <T id={'sidebar.sales_purchases'} />,
-        type: ISidebarMenuItemType.Group,
+        text: 'Sales reports',
+        type: ISidebarMenuItemType.Overlay,
+        overlayId: ISidebarMenuOverlayIds.ReportsSales,
         children: [
           {
-            text: <T id={'sidebar.purchases_by_items'} />,
-            type: ISidebarMenuItemType.Link,
-            href: '/financial-reports/purchases-by-items',
-            permission: {
-              subject: AbilitySubject.Report,
-              ability: ReportsAction.READ_PURCHASES_BY_ITEMS,
-            },
+            text: 'Activity',
+            type: ISidebarMenuItemType.Group,
+            children: [
+              {
+                text: <T id={'sidebar.sales_by_items'} />,
+                href: '/financial-reports/sales-by-items',
+                type: ISidebarMenuItemType.Link,
+                permission: {
+                  subject: AbilitySubject.Report,
+                  ability: ReportsAction.READ_SALES_BY_ITEMS,
+                },
+              },
+              {
+                text: <T id={'sidebar.customers_transactions'} />,
+                href: '/financial-reports/transactions-by-customers',
+                type: ISidebarMenuItemType.Link,
+                permission: {
+                  subject: AbilitySubject.Report,
+                  ability: ReportsAction.READ_CUSTOMERS_TRANSACTIONS,
+                },
+              },
+              {
+                text: <T id={'sidebar.customers_balance_summary'} />,
+                href: '/financial-reports/customers-balance-summary',
+                type: ISidebarMenuItemType.Link,
+                permission: {
+                  subject: AbilitySubject.Report,
+                  ability: ReportsAction.READ_CUSTOMERS_SUMMARY_BALANCE,
+                },
+              },
+              {
+                text: <T id={'secondary_pnl'} />,
+                href: '/reports/secondary-pnl',
+                type: ISidebarMenuItemType.Link,
+                permission: {
+                  subject: AbilitySubject.Report,
+                  ability: ReportsAction.READ_SALES_BY_ITEMS,
+                },
+              },
+            ],
           },
           {
-            text: <T id={'sidebar.sales_by_items'} />,
-            href: '/financial-reports/sales-by-items',
-            type: ISidebarMenuItemType.Link,
-            permission: {
-              subject: AbilitySubject.Report,
-              ability: ReportsAction.READ_SALES_BY_ITEMS,
-            },
-          },
-          {
-            text: <T id={'sidebar.customers_transactions'} />,
-            href: '/financial-reports/transactions-by-customers',
-            type: ISidebarMenuItemType.Link,
-            permission: {
-              subject: AbilitySubject.Report,
-              ability: ReportsAction.READ_CUSTOMERS_TRANSACTIONS,
-            },
-          },
-          {
-            text: <T id={'sidebar.vendors_transactions'} />,
-            href: '/financial-reports/transactions-by-vendors',
-            type: ISidebarMenuItemType.Link,
-            permission: {
-              subject: AbilitySubject.Report,
-              ability: ReportsAction.READ_VENDORS_TRANSACTIONS,
-            },
-          },
-          {
-            text: <T id={'sidebar.customers_balance_summary'} />,
-            href: '/financial-reports/customers-balance-summary',
-            type: ISidebarMenuItemType.Link,
-            permission: {
-              subject: AbilitySubject.Report,
-              ability: ReportsAction.READ_CUSTOMERS_SUMMARY_BALANCE,
-            },
-          },
-          {
-            text: <T id={'sidebar.vendors_balance_summary'} />,
-            href: '/financial-reports/vendors-balance-summary',
-            type: ISidebarMenuItemType.Link,
-            permission: {
-              subject: AbilitySubject.Report,
-              ability: ReportsAction.READ_VENDORS_SUMMARY_BALANCE,
-            },
+            text: 'Monthly RD',
+            type: ISidebarMenuItemType.Group,
+            children: [
+              {
+                text: 'RD Sales',
+                href: '/financial-reports/rd-sales',
+                type: ISidebarMenuItemType.Link,
+                permission: {
+                  subject: AbilitySubject.Report,
+                  ability: ReportsAction.READ_SALES_BY_ITEMS,
+                },
+              },
+              {
+                text: 'RD Sales Breakdown',
+                href: '/financial-reports/rd-sales-breakdown',
+                type: ISidebarMenuItemType.Link,
+                permission: {
+                  subject: AbilitySubject.Report,
+                  ability: ReportsAction.READ_SALES_BY_ITEMS,
+                },
+              },
+            ],
           },
         ],
       },
       {
-        text: 'Taxes',
-        type: ISidebarMenuItemType.Group,
+        text: 'Purchase reports',
+        type: ISidebarMenuItemType.Overlay,
+        overlayId: ISidebarMenuOverlayIds.ReportsPurchases,
         children: [
           {
-            text: 'Sales Tax Liability Summary',
-            href: '/financial-reports/sales-tax-liability-summary',
-            type: ISidebarMenuItemType.Link,
-            permission: {
-              subject: AbilitySubject.Report,
-              ability: ReportsAction.READ_SALES_TAX_LIABILITY_SUMMARY,
-            },
-          },
-          {
-            text: 'VAT Schedule',
-            href: '/financial-reports/vat-schedule',
-            type: ISidebarMenuItemType.Link,
-            permission: {
-              subject: AbilitySubject.Report,
-              ability: ReportsAction.READ_SALES_TAX_LIABILITY_SUMMARY,
-            },
+            text: 'Purchase reports',
+            type: ISidebarMenuItemType.Group,
+            children: [
+              {
+                text: <T id={'sidebar.purchases_by_items'} />,
+                type: ISidebarMenuItemType.Link,
+                href: '/financial-reports/purchases-by-items',
+                permission: {
+                  subject: AbilitySubject.Report,
+                  ability: ReportsAction.READ_PURCHASES_BY_ITEMS,
+                },
+              },
+              {
+                text: <T id={'sidebar.vendors_transactions'} />,
+                href: '/financial-reports/transactions-by-vendors',
+                type: ISidebarMenuItemType.Link,
+                permission: {
+                  subject: AbilitySubject.Report,
+                  ability: ReportsAction.READ_VENDORS_TRANSACTIONS,
+                },
+              },
+              {
+                text: <T id={'sidebar.vendors_balance_summary'} />,
+                href: '/financial-reports/vendors-balance-summary',
+                type: ISidebarMenuItemType.Link,
+                permission: {
+                  subject: AbilitySubject.Report,
+                  ability: ReportsAction.READ_VENDORS_SUMMARY_BALANCE,
+                },
+              },
+            ],
           },
         ],
       },
       {
-        text: 'RD reports',
-        type: ISidebarMenuItemType.Group,
+        text: 'Inventory reports',
+        type: ISidebarMenuItemType.Overlay,
+        overlayId: ISidebarMenuOverlayIds.ReportsInventory,
         children: [
           {
-            text: 'RD Collection',
-            href: '/financial-reports/rd-collection',
-            type: ISidebarMenuItemType.Link,
-            permission: {
-              subject: AbilitySubject.Report,
-              ability: ReportsAction.READ_CUSTOMERS_TRANSACTIONS,
-            },
-          },
-          {
-            text: 'RD Sales',
-            href: '/financial-reports/rd-sales',
-            type: ISidebarMenuItemType.Link,
-            permission: {
-              subject: AbilitySubject.Report,
-              ability: ReportsAction.READ_SALES_BY_ITEMS,
-            },
-          },
-          {
-            text: 'RD Sales Breakdown',
-            href: '/financial-reports/rd-sales-breakdown',
-            type: ISidebarMenuItemType.Link,
-            permission: {
-              subject: AbilitySubject.Report,
-              ability: ReportsAction.READ_SALES_BY_ITEMS,
-            },
+            text: 'Inventory reports',
+            type: ISidebarMenuItemType.Group,
+            children: [
+              {
+                text: <T id={'sidebar.inventory_item_details'} />,
+                href: '/financial-reports/inventory-item-details',
+                type: ISidebarMenuItemType.Link,
+                permission: {
+                  subject: AbilitySubject.Report,
+                  ability: ReportsAction.READ_INVENTORY_ITEM_DETAILS,
+                },
+              },
+              {
+                text: <T id={'sidebar.inventory_valuation'} />,
+                href: '/financial-reports/inventory-valuation',
+                type: ISidebarMenuItemType.Link,
+                permission: {
+                  subject: AbilitySubject.Report,
+                  ability: ReportsAction.READ_INVENTORY_VALUATION_SUMMARY,
+                },
+              },
+              {
+                text: <T id={'warehouse_inventory'} />,
+                href: '/reports/warehouse-inventory',
+                type: ISidebarMenuItemType.Link,
+                permission: {
+                  subject: AbilitySubject.Report,
+                  ability: ReportsAction.READ_INVENTORY_VALUATION_SUMMARY,
+                },
+              },
+            ],
           },
         ],
       },
       {
-        text: <T id={'sidebar.inventory'} />,
-        type: ISidebarMenuItemType.Group,
+        text: 'Tax reports',
+        type: ISidebarMenuItemType.Overlay,
+        overlayId: ISidebarMenuOverlayIds.ReportsTax,
         children: [
           {
-            text: <T id={'sidebar.inventory_item_details'} />,
-            href: '/financial-reports/inventory-item-details',
-            type: ISidebarMenuItemType.Link,
-            permission: {
-              subject: AbilitySubject.Report,
-              ability: ReportsAction.READ_INVENTORY_ITEM_DETAILS,
-            },
-          },
-          {
-            text: <T id={'sidebar.inventory_valuation'} />,
-            href: '/financial-reports/inventory-valuation',
-            type: ISidebarMenuItemType.Link,
-            permission: {
-              subject: AbilitySubject.Report,
-              ability: ReportsAction.READ_INVENTORY_VALUATION_SUMMARY,
-            },
+            text: 'Tax reports',
+            type: ISidebarMenuItemType.Group,
+            children: [
+              {
+                text: 'Sales Tax Liability Summary',
+                href: '/financial-reports/sales-tax-liability-summary',
+                type: ISidebarMenuItemType.Link,
+                permission: {
+                  subject: AbilitySubject.Report,
+                  ability: ReportsAction.READ_SALES_TAX_LIABILITY_SUMMARY,
+                },
+              },
+              {
+                text: 'VAT Schedule',
+                href: '/financial-reports/vat-schedule',
+                type: ISidebarMenuItemType.Link,
+                permission: {
+                  subject: AbilitySubject.Report,
+                  ability: ReportsAction.READ_SALES_TAX_LIABILITY_SUMMARY,
+                },
+              },
+            ],
           },
         ],
       },
       {
-        text: 'Astrans DMS',
-        type: ISidebarMenuItemType.Group,
+        text: 'Collections',
+        type: ISidebarMenuItemType.Overlay,
+        overlayId: ISidebarMenuOverlayIds.ReportsCollections,
         children: [
           {
-            text: <T id={'secondary_pnl'} />,
-            href: '/reports/secondary-pnl',
-            type: ISidebarMenuItemType.Link,
-            permission: {
-              subject: AbilitySubject.Report,
-              ability: ReportsAction.READ_SALES_BY_ITEMS,
-            },
-          },
-          {
-            text: <T id={'warehouse_inventory'} />,
-            href: '/reports/warehouse-inventory',
-            type: ISidebarMenuItemType.Link,
-            permission: {
-              subject: AbilitySubject.Report,
-              ability: ReportsAction.READ_INVENTORY_VALUATION_SUMMARY,
-            },
+            text: 'Collections',
+            type: ISidebarMenuItemType.Group,
+            children: [
+              {
+                text: 'RD Collection',
+                href: '/financial-reports/rd-collection',
+                type: ISidebarMenuItemType.Link,
+                permission: {
+                  subject: AbilitySubject.Report,
+                  ability: ReportsAction.READ_CUSTOMERS_TRANSACTIONS,
+                },
+              },
+            ],
           },
         ],
       },

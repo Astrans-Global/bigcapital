@@ -16,6 +16,7 @@ import { SidebarMenu } from '@/constants/sidebarMenu';
 import {
   ISidebarMenuItemType,
   ISidebarSubscriptionAbility,
+  SidebarReportTopicParent,
 } from './interfaces';
 import { filterValuesDeep, deepdash } from '@/utils';
 
@@ -141,14 +142,51 @@ function useFilterSidebarMenuAbility(menu) {
 }
 
 /**
- * Flats the sidebar menu groups.
- * @param   {*} menu
- * @returns {}
+ * Flattens groups into a list, but keeps a nested overlay as one row.
+ * Its links show only after that overlay is opened.
  */
+function flattenSidebarItems(menu) {
+  const result = [];
+  const visit = (items) => {
+    if (!Array.isArray(items)) return;
+    items.forEach((item) => {
+      if (!item) return;
+      result.push(item);
+      if (
+        item.type !== ISidebarMenuItemType.Overlay &&
+        Array.isArray(item.children)
+      ) {
+        visit(item.children);
+      }
+    });
+  };
+  visit(Array.isArray(menu) ? menu : []);
+  return result;
+}
+
 function useFlatSidebarMenu(menu) {
-  return React.useMemo(() => {
-    return deepdash.mapDeep(menu, (item) => item, deepDashConfig);
-  }, [menu]);
+  return React.useMemo(() => flattenSidebarItems(menu), [menu]);
+}
+
+function menuHasVisibleLink(item) {
+  if (!item) return false;
+  if (
+    item.type === ISidebarMenuItemType.Link ||
+    item.type === ISidebarMenuItemType.Dialog
+  ) {
+    return true;
+  }
+  if (!Array.isArray(item.children)) return false;
+  return item.children.some(menuHasVisibleLink);
+}
+
+/** Hides a topic row when every link inside it was filtered out. */
+function hideEmptyNestedOverlays(items) {
+  if (!Array.isArray(items)) return items;
+  return items.filter((item) => {
+    if (item?.type !== ISidebarMenuItemType.Overlay) return true;
+    return menuHasVisibleLink(item);
+  });
 }
 
 /**
@@ -315,6 +353,7 @@ export function useSubSidebarMenu(submenuId) {
   return R.compose(
     useBindSidebarItemClick,
     useFlatSidebarMenu,
+    hideEmptyNestedOverlays,
     filterSidebarItemHasNoChildren,
     useFilterSidebarMenuAbility,
     findSubmenuBySubmenuId(submenuId),
@@ -338,7 +377,9 @@ export function useObserveSidebarExpendedBodyclass(sidebarExpended) {
 export function useIsSidebarMenuItemActive(item) {
   const { submenuId } = useSidebarSubmenu();
   return (
-    item.type === ISidebarMenuItemType.Overlay && submenuId === item.overlayId
+    item.type === ISidebarMenuItemType.Overlay &&
+    (submenuId === item.overlayId ||
+      SidebarReportTopicParent[submenuId] === item.overlayId)
   );
 }
 

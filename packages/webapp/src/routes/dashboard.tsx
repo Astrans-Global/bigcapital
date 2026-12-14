@@ -1599,6 +1599,19 @@ export const getDashboardRoutes = () => [
     breadcrumb: 'Bank Rules',
     subscriptionActive: [SUBSCRIPTION_TYPE.MAIN],
   },
+  // Homepage report topics. Display only: tiles link to the existing report pages.
+  {
+    path: '/home/reports/:topic',
+    exact: true,
+    component: lazy(() =>
+      import('@/containers/Homepage/HomepageReportTopic').then((m) => ({
+        default: m.HomepageReportTopic,
+      })),
+    ),
+    breadcrumb: 'Reports',
+    backLink: true,
+    subscriptionActive: [SUBSCRIPTION_TYPE.MAIN],
+  },
   // Homepage
   {
     path: `/`,

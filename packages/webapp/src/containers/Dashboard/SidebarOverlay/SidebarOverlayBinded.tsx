@@ -7,6 +7,8 @@ import { withDashboardSidebarActions } from '@/containers/Dashboard/Sidebar/with
 import { withDashboardSidebar } from '@/containers/Dashboard/Sidebar/withDashboardSidebar';
 
 import { useSubSidebarMenu } from '../Sidebar/hooks';
+import { SidebarReportTopicParent } from '../Sidebar/interfaces';
+import { useSidebarSubmnuActions } from '@/hooks/state';
 
 /**
  * Dashboard sidebar menu.
@@ -38,8 +40,20 @@ function SidebarOverlayBindedRoot({
  */
 function SidebarOverlayBindedRouter({ sidebarSubmenuId, ...rest }) {
   const sidebarItems = useSubSidebarMenu(sidebarSubmenuId);
+  const { openSidebarSubmenu } = useSidebarSubmnuActions();
+  const parentId = SidebarReportTopicParent[sidebarSubmenuId];
+  const onBack = parentId
+    ? () => openSidebarSubmenu({ submenuId: parentId })
+    : null;
 
-  return <SidebarOverlay items={sidebarItems} {...rest} />;
+  return (
+    <SidebarOverlay
+      items={sidebarItems}
+      onBack={onBack}
+      backLabel="← Back to reports"
+      {...rest}
+    />
+  );
 }
 
 /**

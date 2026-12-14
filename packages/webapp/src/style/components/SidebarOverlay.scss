@@ -47,11 +47,18 @@
     font-size: 15px;
     color: var(--color-sidebar-overlay-item-text);
 
-    a {
+    a,
+    button {
       color: inherit;
       display: block;
+      width: 100%;
       padding: 10px 22px;
       text-decoration: none;
+      background: transparent;
+      border: 0;
+      text-align: left;
+      font: inherit;
+      cursor: pointer;
 
       &:hover,
       &:focus {
@@ -59,6 +66,11 @@
         background-color: var(--color-sidebar-overlay-hover-background);
       }
     }
+  }
+
+  &__back button {
+    color: var(--color-sidebar-overlay-label-text);
+    font-size: 13px;
   }
 
   &__divider {

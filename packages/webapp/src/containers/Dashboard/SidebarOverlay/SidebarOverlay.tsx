@@ -4,6 +4,7 @@ import { Overlay, OverlayProps } from '@blueprintjs/core';
 import { Link } from 'react-router-dom';
 import { SidebarOverlayContainer } from './SidebarOverlayContainer';
 import { ISidebarMenuItem, ISidebarMenuItemType } from '../Sidebar/interfaces';
+import { useSidebarSubmnuActions } from '@/hooks/state';
 
 export interface ISidebarOverlayItem {
   text: string;
@@ -77,10 +78,27 @@ interface SidebarOverlayItemProps {
  * @param   {SidebarOverlayItemProps} props -
  * @returns {JSX.Element}
  */
+function SidebarOverlayTopic({ item }) {
+  const { openSidebarSubmenu } = useSidebarSubmnuActions();
+
+  return (
+    <div className="sidebar-overlay__item">
+      <button
+        type="button"
+        onClick={() => openSidebarSubmenu({ submenuId: item.overlayId })}
+      >
+        {item.text}
+      </button>
+    </div>
+  );
+}
+
 function SidebarOverlayItem({ item }: SidebarOverlayItemProps) {
   //
   return item.type === ISidebarMenuItemType.Group ? (
     <SidebarOverlayLabel text={item.text} />
+  ) : item.type === ISidebarMenuItemType.Overlay ? (
+    <SidebarOverlayTopic item={item} />
   ) : //
   item.type === ISidebarMenuItemType.Link ||
     item.type === ISidebarMenuItemType.Dialog ? (
@@ -107,8 +125,11 @@ export interface ISidebarOverlayMenu {
 function SidebarOverlayMenu({ items }: ISidebarOverlayMenu) {
   return (
     <div className="sidebar-overlay__menu">
-      {items.map((item) => (
-        <SidebarOverlayItem item={item} />
+      {items.map((item, index) => (
+        <SidebarOverlayItem
+          key={item.overlayId || item.href || `${item.type}-${index}`}
+          item={item}
+        />
       ))}
     </div>
   );
@@ -123,7 +144,13 @@ export interface SidebarOverlayProps extends OverlayProps {
  * @param   {SidebarOverlayProps}
  * @returns {JSX.Element}
  */
-export function SidebarOverlay({ items, label, ...rest }: SidebarOverlayProps) {
+export function SidebarOverlay({
+  items,
+  label,
+  onBack,
+  backLabel,
+  ...rest
+}: SidebarOverlayProps) {
   return (
     <Overlay
       portalContainer={
@@ -136,6 +163,13 @@ export function SidebarOverlay({ items, label, ...rest }: SidebarOverlayProps) {
     >
       <div className="sidebar-overlay sidebar-overlay-transition">
         <SidebarOverlayContainer>
+          {onBack && (
+            <div className="sidebar-overlay__item sidebar-overlay__back">
+              <button type="button" onClick={onBack}>
+                {backLabel}
+              </button>
+            </div>
+          )}
           {label && <SidebarOverlayLabel text={label} />}
 
           <SidebarOverlayMenu items={items} />

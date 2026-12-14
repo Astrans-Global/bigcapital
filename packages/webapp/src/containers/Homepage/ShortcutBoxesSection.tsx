@@ -1,30 +1,31 @@
 // @ts-nocheck
 import React from 'react';
+import { Icon } from '@blueprintjs/core';
 import { Link } from 'react-router-dom';
 import { For } from '@/components';
 
-import '@/style/pages/FinancialStatements/FinancialSheets.scss';
 import { useFilterShortcutBoxesSection } from './components';
 
-function ShortcutBox({ title, link, description }) {
+function ShortcutBox({ title, link, description, icon }) {
   return (
-    <div className={'financial-reports__item'}>
-      <Link className="title" to={link}>
-        {title}
-      </Link>
-      <p className="desc">{description}</p>
-    </div>
+    <Link className="homepage-tiles__tile" to={link}>
+      {icon ? (
+        <Icon className="homepage-tiles__icon" icon={icon} iconSize={28} />
+      ) : null}
+      <div className="homepage-tiles__name">{title}</div>
+      <p className="homepage-tiles__desc">{description}</p>
+    </Link>
   );
 }
 
 function ShortcutBoxes({ sectionTitle, shortcuts }) {
   return (
-    <div className="financial-reports__section">
-      <div className="section-title">{sectionTitle}</div>
-      <div className="financial-reports__list">
+    <section className="homepage-tiles__section">
+      <div className="homepage-tiles__title">{sectionTitle}</div>
+      <div className="homepage-tiles__grid">
         <For render={ShortcutBox} of={shortcuts} />
       </div>
-    </div>
+    </section>
   );
 }
 
