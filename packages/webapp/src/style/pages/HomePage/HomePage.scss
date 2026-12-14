@@ -1,8 +1,8 @@
 .homepage-tiles {
-  --tile-shine: #b9d4ff;
-  --tile-face: #0b3a78;
-  --tile-deep: #041428;
-  --tile-shadow: rgba(4, 20, 40, 0.38);
+  --tile-shine: #1a2d86;
+  --tile-face: #01115e;
+  --tile-deep: #000b3f;
+  --tile-shadow: rgba(1, 17, 94, 0.28);
   padding: 20px 24px 40px;
 }
 
@@ -77,9 +77,9 @@ body.bp4-dark .homepage-tiles__tile:focus {
 
     &:hover,
     &:focus {
-      --tile-shine: #f4f8ff;
-      --tile-face: #5d92e4;
-      --tile-deep: #1a4f9c;
+      --tile-shine: #2c429c;
+      --tile-face: #16267a;
+      --tile-deep: #01115e;
       border-top-color: var(--color-primary);
     }
   }
