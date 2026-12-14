@@ -134,34 +134,30 @@ function useFilterSidebarMenuAbility(menu) {
   const { predicate: predSubscription } =
     useFilterSidebarItemSubscriptionPredicater();
 
-  return deepdash.filterDeep(
+  const filtered = deepdash.filterDeep(
     menu,
     (item) => predFeature(item) && predAbility(item),
     deepDashConfig,
   );
+  return Array.isArray(filtered) ? filtered : [];
 }
 
 /**
- * Flattens groups into a list, but keeps a nested overlay as one row.
- * Its links show only after that overlay is opened.
+ * Flattens groups into the list the side panel already knows how to draw.
+ * A row of topics stays as topics. Their links open only after that topic is chosen.
  */
 function flattenSidebarItems(menu) {
-  const result = [];
-  const visit = (items) => {
-    if (!Array.isArray(items)) return;
-    items.forEach((item) => {
-      if (!item) return;
-      result.push(item);
-      if (
-        item.type !== ISidebarMenuItemType.Overlay &&
-        Array.isArray(item.children)
-      ) {
-        visit(item.children);
-      }
-    });
-  };
-  visit(Array.isArray(menu) ? menu : []);
-  return result;
+  const items = Array.isArray(menu) ? menu : [];
+  if (items.length === 0) return [];
+  const onlyTopics =
+    items.length > 0 &&
+    items.every(
+      (item) => item && item.type === ISidebarMenuItemType.Overlay,
+    );
+  if (onlyTopics) {
+    return items.filter((item) => menuHasVisibleLink(item));
+  }
+  return deepdash.mapDeep(items, (item) => item, deepDashConfig);
 }
 
 function useFlatSidebarMenu(menu) {
@@ -348,7 +344,9 @@ function useAssocSidebarItemHasChildren(items) {
  * @returns {ISidebarMenuItem[]}
  */
 export function useSubSidebarMenu(submenuId) {
-  if (!submenuId) return [];
+  const source = submenuId
+    ? findSubmenuBySubmenuId(submenuId, SidebarMenu)
+    : [];
 
   return R.compose(
     useBindSidebarItemClick,
@@ -356,8 +354,7 @@ export function useSubSidebarMenu(submenuId) {
     hideEmptyNestedOverlays,
     filterSidebarItemHasNoChildren,
     useFilterSidebarMenuAbility,
-    findSubmenuBySubmenuId(submenuId),
-  )(SidebarMenu);
+  )(source);
 }
 
 /**
@@ -389,6 +386,7 @@ export function useIsSidebarMenuItemActive(item) {
  * @returns {ISidebarMenuItem[]}
  */
 export function filterSidebarItemHasNoChildren(items) {
+  if (!Array.isArray(items)) return [];
   return filterValuesDeep((item) => {
     // If it was group item and has no children items so discard that item.
     if (ingoreTypesEmpty.indexOf(item.type) !== -1 && isEmpty(item.children)) {

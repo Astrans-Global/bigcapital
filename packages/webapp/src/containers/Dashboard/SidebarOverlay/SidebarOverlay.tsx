@@ -123,14 +123,17 @@ export interface ISidebarOverlayMenu {
  * @returns {JSX.Element}
  */
 function SidebarOverlayMenu({ items }: ISidebarOverlayMenu) {
+  const rows = Array.isArray(items) ? items : [];
   return (
     <div className="sidebar-overlay__menu">
-      {items.map((item, index) => (
-        <SidebarOverlayItem
-          key={item.overlayId || item.href || `${item.type}-${index}`}
-          item={item}
-        />
-      ))}
+      {rows.map((item, index) =>
+        item && item.type ? (
+          <SidebarOverlayItem
+            key={item.overlayId || item.href || `${item.type}-${index}`}
+            item={item}
+          />
+        ) : null,
+      )}
     </div>
   );
 }

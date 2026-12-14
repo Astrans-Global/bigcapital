@@ -1,7 +1,8 @@
 // @ts-nocheck
 import React from 'react';
 import withBreadcrumbs from 'react-router-breadcrumbs-hoc';
-import { useHistory } from 'react-router-dom';
+import { useHistory, useLocation } from 'react-router-dom';
+import { reportListPath } from '@/constants/homepageOptions';
 
 import { If, Icon } from '@/components';
 import { FormattedMessage as T } from '@/components';
@@ -10,11 +11,14 @@ import { compose } from '@/utils';
 
 function DashboardBackLink({ dashboardBackLink, breadcrumbs }) {
   const history = useHistory();
+  const { pathname } = useLocation();
   const crumb = breadcrumbs[breadcrumbs.length - 2];
 
   const handleClick = (event) => {
-    const url =
-      typeof dashboardBackLink === 'string'
+    const topicList = reportListPath(pathname);
+    const url = topicList
+      ? topicList
+      : typeof dashboardBackLink === 'string'
         ? dashboardBackLink
         : crumb.match.url;
     history.push(url);
