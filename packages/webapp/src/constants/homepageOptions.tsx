@@ -35,7 +35,7 @@ export const homepageSections = [
         title: 'Quotations',
         description: 'Prepare a quotation before it becomes an invoice.',
         link: '/quotations',
-        icon: 'file-alt',
+        icon: 'tile-quote',
         subject: AbilitySubject.Estimate,
         ability: SaleEstimateAction.View,
       },
@@ -43,7 +43,7 @@ export const homepageSections = [
         title: <T id={'sales_estimates'} />,
         description: <T id={'manage_your_sales_estimates_to_create_quotes'} />,
         link: '/estimates',
-        icon: 'file-alt',
+        icon: 'tile-estimate',
         subject: AbilitySubject.Estimate,
         ability: SaleEstimateAction.View,
       },
@@ -51,7 +51,7 @@ export const homepageSections = [
         title: <T id={'sales_invoices'} />,
         description: <T id={'tracking_sales_invoices_with_your_customers'} />,
         link: '/invoices',
-        icon: 'receipt-24',
+        icon: 'tile-invoice',
         subject: AbilitySubject.Invoice,
         ability: SaleInvoiceAction.View,
       },
@@ -59,7 +59,7 @@ export const homepageSections = [
         title: <T id={'sidebar.delivery_prep'} />,
         description: 'See invoices that are ready to go out for delivery.',
         link: '/delivery-prep',
-        icon: 'arrow-forward-24',
+        icon: 'tile-truck',
         subject: AbilitySubject.Invoice,
         ability: SaleInvoiceAction.View,
       },
@@ -67,7 +67,7 @@ export const homepageSections = [
         title: <T id={'sales_receipts'} />,
         description: <T id={'manage_sales_receipts_for_sales_that_get_paid'} />,
         link: '/receipts',
-        icon: 'receipt-24',
+        icon: 'tile-receipt',
         subject: AbilitySubject.Receipt,
         ability: SaleReceiptAction.View,
       },
@@ -75,7 +75,7 @@ export const homepageSections = [
         title: <T id={'sidebar.credit_notes'} />,
         description: 'Credit notes issued to customers.',
         link: '/credit-notes',
-        icon: 'arrow-back-24',
+        icon: 'tile-return',
       },
       {
         title: <T id={'customers_payments'} />,
@@ -83,7 +83,7 @@ export const homepageSections = [
           <T id={'manage_payment_transactions_from_your_customers'} />
         ),
         link: '/payments-received',
-        icon: 'credit-card',
+        icon: 'tile-payin',
         subject: AbilitySubject.PaymentReceive,
         ability: PaymentReceiveAction.View,
       },
@@ -91,7 +91,7 @@ export const homepageSections = [
         title: <T id={'cash_in_hand'} />,
         description: 'Cash collected that has not been deposited yet.',
         link: '/cash-in-hand',
-        icon: 'account-balance',
+        icon: 'tile-cash',
         subject: AbilitySubject.PaymentReceive,
         ability: PaymentReceiveAction.View,
       },
@@ -99,7 +99,7 @@ export const homepageSections = [
         title: <T id={'cheques_in_hand'} />,
         description: 'Cheques received that are not realized yet.',
         link: '/cheques-in-hand',
-        icon: 'file-alt',
+        icon: 'tile-cheque',
         subject: AbilitySubject.PaymentReceive,
         ability: PaymentReceiveAction.View,
       },
@@ -114,7 +114,7 @@ export const homepageSections = [
           <T id={'manage_the_purchase_invoices_with_your_vendors'} />
         ),
         link: '/bills',
-        icon: 'case-16',
+        icon: 'tile-crate',
         subject: AbilitySubject.Bill,
         ability: BillAction.View,
       },
@@ -122,13 +122,13 @@ export const homepageSections = [
         title: <T id={'sidebar_vendor_credits'} />,
         description: 'Credit notes received from suppliers.',
         link: '/vendor-credits',
-        icon: 'arrow-back-24',
+        icon: 'tile-refresh',
       },
       {
         title: <T id={'vendors_payments'} />,
         description: <T id={'manage_payments_transactions_to_your_vendors'} />,
         link: '/payments-made',
-        icon: 'credit-card',
+        icon: 'tile-payout',
         subject: AbilitySubject.PaymentMade,
         ability: PaymentMadeAction.View,
       },
@@ -141,7 +141,7 @@ export const homepageSections = [
         title: <T id={'customers'} />,
         description: <T id={'manage_the_customers_relations_with_customer'} />,
         link: '/customers',
-        icon: 'reader-18',
+        icon: 'tile-people',
         subject: AbilitySubject.Customer,
         ability: CustomerAction.View,
       },
@@ -151,7 +151,7 @@ export const homepageSections = [
           <T id={'manage_the_vendors_relations_with_vendor_relations'} />
         ),
         link: '/vendors',
-        icon: 'case-16',
+        icon: 'tile-shop',
         subject: AbilitySubject.Vendor,
         ability: VendorAction.View,
       },
@@ -159,7 +159,7 @@ export const homepageSections = [
         title: <T id={'areas'} />,
         description: 'Sales areas used on customers and reports.',
         link: '/customers/areas',
-        icon: 'branch-16',
+        icon: 'tile-pin',
         subject: AbilitySubject.Customer,
         ability: CustomerAction.View,
       },
@@ -167,7 +167,7 @@ export const homepageSections = [
         title: <T id={'route_cities'} />,
         description: 'Cities on each route, under an area.',
         link: '/customers/route-cities',
-        icon: 'arrow-forward-24',
+        icon: 'tile-skyline',
         subject: AbilitySubject.Customer,
         ability: CustomerAction.View,
       },
@@ -175,7 +175,7 @@ export const homepageSections = [
         title: <T id={'agents'} />,
         description: 'Sales agents linked to customers.',
         link: '/customers/agents',
-        icon: 'reader-18',
+        icon: 'tile-badge',
         subject: AbilitySubject.Customer,
         ability: CustomerAction.View,
       },
@@ -190,7 +190,7 @@ export const homepageSections = [
           <T id={'manage_your_products_inventory_or_non_inventory'} />
         ),
         link: '/items',
-        icon: 'library-add-18',
+        icon: 'tile-cube',
         subject: AbilitySubject.Item,
         ability: ItemAction.View,
       },
@@ -198,7 +198,7 @@ export const homepageSections = [
         title: <T id={'products_services_categories'} />,
         description: <T id={'group_your_products_and_service'} />,
         link: '/items/categories',
-        icon: 'tag-16',
+        icon: 'tile-folder',
         subject: AbilitySubject.Item,
         ability: ItemAction.View,
       },
@@ -206,7 +206,7 @@ export const homepageSections = [
         title: <T id={'subcategories'} />,
         description: 'Finer groups under each product category.',
         link: '/items/subcategories',
-        icon: 'tag-16',
+        icon: 'tile-tag',
         subject: AbilitySubject.Item,
         ability: ItemAction.View,
       },
@@ -216,7 +216,7 @@ export const homepageSections = [
           <T id={'manage_your_inventory_adjustment_of_inventory_items'} />
         ),
         link: '/inventory-adjustments',
-        icon: 'swap-vert',
+        icon: 'tile-sliders',
         subject: AbilitySubject.InventoryAdjustment,
         ability: InventoryAdjustmentAction.View,
       },
@@ -224,7 +224,7 @@ export const homepageSections = [
         title: <T id={'sidebar.warehouse_transfer'} />,
         description: 'Move stock from one warehouse to another.',
         link: '/warehouses-transfers',
-        icon: 'warehouse-16',
+        icon: 'tile-swap',
         feature: Features.Warehouses,
       },
     ],
@@ -236,7 +236,7 @@ export const homepageSections = [
         title: <T id={'sidebar.cash_bank_accounts'} />,
         description: 'Cash and bank accounts, and the money moving through them.',
         link: '/cashflow-accounts',
-        icon: 'account-balance',
+        icon: 'tile-bank',
         subject: AbilitySubject.Cashflow,
         ability: CashflowAction.View,
       },
@@ -244,7 +244,7 @@ export const homepageSections = [
         title: 'Bank Recs',
         description: 'Match the bank statement to the books.',
         link: '/bank-recs',
-        icon: 'balance-scale',
+        icon: 'tile-check',
         subject: AbilitySubject.Cashflow,
         ability: CashflowAction.View,
       },
@@ -252,7 +252,7 @@ export const homepageSections = [
         title: 'Rules',
         description: 'Rules that sort bank lines as they come in.',
         link: '/bank-rules',
-        icon: 'file-alt',
+        icon: 'tile-funnel',
       },
     ],
   },
@@ -269,7 +269,7 @@ export const homepageSections = [
           />
         ),
         link: '/accounts',
-        icon: 'reader-18',
+        icon: 'tile-nodes',
         subject: AbilitySubject.Account,
         ability: AccountAction.View,
       },
@@ -279,7 +279,7 @@ export const homepageSections = [
           <T id={'manage_manual_journal_transactions_on_accounts'} />
         ),
         link: '/manual-journals',
-        icon: 'file-alt',
+        icon: 'tile-book',
         subject: AbilitySubject.ManualJournal,
         ability: ManualJournalAction.View,
       },
@@ -287,13 +287,13 @@ export const homepageSections = [
         title: <T id={'sidebar.transactions_locaking'} />,
         description: 'Lock a period so earlier transactions stay as they are.',
         link: '/transactions-locking',
-        icon: 'cog-16',
+        icon: 'tile-lock',
       },
       {
         title: 'Tax Rates',
         description: 'Tax rates used on sales and purchases.',
         link: '/tax-rates',
-        icon: 'balance-scale',
+        icon: 'tile-percent',
         subject: AbilitySubject.TaxRate,
         ability: TaxRateAction.View,
       },
@@ -308,7 +308,7 @@ export const homepageSections = [
           <T id={'track_your_indirect_expenses_under_specific_categories'} />
         ),
         link: '/expenses',
-        icon: 'receipt-24',
+        icon: 'tile-wallet',
         subject: AbilitySubject.Expense,
         ability: ExpenseAction.View,
       },
@@ -337,7 +337,7 @@ export const reportTopics = [
     id: 'accounting',
     title: 'Accounting reports',
     description: 'Balance sheet, profit and loss, ledgers, and aging.',
-    icon: 'analytics',
+    icon: 'tile-pie',
     sections: [
       {
         sectionTitle: 'Statements',
@@ -350,7 +350,7 @@ export const reportTopics = [
               />
             ),
             link: '/financial-reports/balance-sheet',
-            icon: 'analytics',
+            icon: 'tile-taccount',
             ...report(ReportsAction.READ_BALANCE_SHEET),
           },
           {
@@ -361,14 +361,14 @@ export const reportTopics = [
               />
             ),
             link: '/financial-reports/trial-balance-sheet',
-            icon: 'table-16',
+            icon: 'tile-grid',
             ...report(ReportsAction.READ_TRIAL_BALANCE_SHEET),
           },
           {
             title: <T id={'profit_loss_report'} />,
             description: <T id={'reports_the_revenues_costs_and_expenses'} />,
             link: '/financial-reports/profit-loss-sheet',
-            icon: 'analytics',
+            icon: 'tile-plusminus',
             ...report(ReportsAction.READ_PROFIT_LOSS),
           },
           {
@@ -379,7 +379,7 @@ export const reportTopics = [
               />
             ),
             link: '/financial-reports/cash-flow',
-            icon: 'account-balance',
+            icon: 'tile-waves',
             ...report(ReportsAction.READ_CASHFLOW_ACCOUNT_TRANSACTION),
           },
         ],
@@ -393,7 +393,7 @@ export const reportTopics = [
               <T id={'the_debit_and_credit_entries_of_system_transactions'} />
             ),
             link: '/financial-reports/journal-sheet',
-            icon: 'file-alt',
+            icon: 'tile-spiral',
             ...report(ReportsAction.READ_JOURNAL),
           },
           {
@@ -402,7 +402,7 @@ export const reportTopics = [
               <T id={'reports_every_transaction_going_in_and_out_of_your'} />
             ),
             link: '/financial-reports/general-ledger',
-            icon: 'reader-18',
+            icon: 'tile-closedbook',
             ...report(ReportsAction.READ_GENERAL_LEDGET),
           },
         ],
@@ -414,14 +414,14 @@ export const reportTopics = [
             title: <T id={'outstanding_aging_summary'} />,
             description: 'How long customer balances have been outstanding.',
             link: '/financial-reports/outstanding-aging-summary',
-            icon: 'time-24',
+            icon: 'tile-clock',
             ...report(ReportsAction.READ_AR_AGING_SUMMARY),
           },
           {
             title: <T id={'rd_outstanding_aging_summary'} />,
             description: 'Outstanding customer balances in the RD layout.',
             link: '/financial-reports/rd-outstanding-aging-summary',
-            icon: 'analytics',
+            icon: 'tile-calendar',
             ...report(ReportsAction.READ_AR_AGING_SUMMARY),
           },
           {
@@ -430,7 +430,7 @@ export const reportTopics = [
               <T id={'summarize_total_unpaid_balances_of_vendors_purchase'} />
             ),
             link: '/financial-reports/payable-aging-summary',
-            icon: 'time-24',
+            icon: 'tile-hourglass',
             ...report(ReportsAction.READ_AP_AGING_SUMMARY),
           },
         ],
@@ -441,7 +441,7 @@ export const reportTopics = [
     id: 'sales',
     title: 'Sales reports',
     description: 'What was sold, who owes you, and the monthly RD sales files.',
-    icon: 'analytics',
+    icon: 'tile-trend',
     sections: [
       {
         sectionTitle: 'Activity',
@@ -456,7 +456,7 @@ export const reportTopics = [
               />
             ),
             link: '/financial-reports/sales-by-items',
-            icon: 'library-add-18',
+            icon: 'tile-bars',
             ...report(ReportsAction.READ_SALES_BY_ITEMS),
           },
           {
@@ -469,7 +469,7 @@ export const reportTopics = [
               />
             ),
             link: '/financial-reports/transactions-by-customers',
-            icon: 'reader-18',
+            icon: 'tile-list',
             ...report(ReportsAction.READ_CUSTOMERS_TRANSACTIONS),
           },
           {
@@ -482,14 +482,14 @@ export const reportTopics = [
               />
             ),
             link: '/financial-reports/customers-balance-summary',
-            icon: 'receipt-24',
+            icon: 'tile-coin',
             ...report(ReportsAction.READ_CUSTOMERS_SUMMARY_BALANCE),
           },
           {
             title: <T id={'secondary_pnl'} />,
             description: 'Secondary sales profit and loss.',
             link: '/reports/secondary-pnl',
-            icon: 'analytics',
+            icon: 'tile-split',
             ...report(ReportsAction.READ_SALES_BY_ITEMS),
           },
         ],
@@ -501,14 +501,14 @@ export const reportTopics = [
             title: 'RD Sales',
             description: 'Outlet-wise sales for an area, in the monthly template.',
             link: '/financial-reports/rd-sales',
-            icon: 'file-alt',
+            icon: 'tile-road',
             ...report(ReportsAction.READ_SALES_BY_ITEMS),
           },
           {
             title: 'RD Sales Breakdown',
             description: 'Primary purchases and secondary sales by product group.',
             link: '/financial-reports/rd-sales-breakdown',
-            icon: 'analytics',
+            icon: 'tile-layers',
             ...report(ReportsAction.READ_SALES_BY_ITEMS),
           },
         ],
@@ -519,7 +519,7 @@ export const reportTopics = [
     id: 'purchases',
     title: 'Purchase reports',
     description: 'What was bought, and what you still owe suppliers.',
-    icon: 'case-16',
+    icon: 'tile-bag',
     sections: [
       {
         sectionTitle: 'Purchase reports',
@@ -534,7 +534,7 @@ export const reportTopics = [
               />
             ),
             link: '/financial-reports/purchases-by-items',
-            icon: 'library-add-18',
+            icon: 'tile-cart',
             ...report(ReportsAction.READ_PURCHASES_BY_ITEMS),
           },
           {
@@ -547,7 +547,7 @@ export const reportTopics = [
               />
             ),
             link: '/financial-reports/transactions-by-vendors',
-            icon: 'case-16',
+            icon: 'tile-stamp',
             ...report(ReportsAction.READ_VENDORS_TRANSACTIONS),
           },
           {
@@ -558,7 +558,7 @@ export const reportTopics = [
               />
             ),
             link: '/financial-reports/vendors-balance-summary',
-            icon: 'receipt-24',
+            icon: 'tile-pricetag',
             ...report(ReportsAction.READ_VENDORS_SUMMARY_BALANCE),
           },
         ],
@@ -569,7 +569,7 @@ export const reportTopics = [
     id: 'inventory',
     title: 'Inventory reports',
     description: 'Stock movement, value, and what each warehouse holds.',
-    icon: 'library-add-18',
+    icon: 'tile-shelves',
     sections: [
       {
         sectionTitle: 'Inventory reports',
@@ -582,7 +582,7 @@ export const reportTopics = [
               />
             ),
             link: '/financial-reports/inventory-item-details',
-            icon: 'library-add-18',
+            icon: 'tile-search',
             ...report(ReportsAction.READ_INVENTORY_ITEM_DETAILS),
           },
           {
@@ -591,14 +591,14 @@ export const reportTopics = [
               <T id={'summerize_your_transactions_for_each_inventory_item'} />
             ),
             link: '/financial-reports/inventory-valuation',
-            icon: 'analytics',
+            icon: 'tile-gem',
             ...report(ReportsAction.READ_INVENTORY_VALUATION_SUMMARY),
           },
           {
             title: <T id={'warehouse_inventory'} />,
             description: 'Quantity on hand in each warehouse.',
             link: '/reports/warehouse-inventory',
-            icon: 'case-16',
+            icon: 'tile-warehouse',
             ...report(ReportsAction.READ_INVENTORY_VALUATION_SUMMARY),
           },
         ],
@@ -609,7 +609,7 @@ export const reportTopics = [
     id: 'tax',
     title: 'Tax reports',
     description: 'Sales tax collected, and the VAT schedule.',
-    icon: 'balance-scale',
+    icon: 'tile-shield',
     sections: [
       {
         sectionTitle: 'Tax reports',
@@ -619,7 +619,7 @@ export const reportTopics = [
             description:
               'Reports the total amount of sales tax collected from customers.',
             link: '/financial-reports/sales-tax-liability-summary',
-            icon: 'balance-scale',
+            icon: 'tile-seal',
             ...report(ReportsAction.READ_SALES_TAX_LIABILITY_SUMMARY),
           },
           {
@@ -627,7 +627,7 @@ export const reportTopics = [
             description:
               'RAMIS S01 / S02 / S04 from delivered invoices, bills, and issued credit notes.',
             link: '/financial-reports/vat-schedule',
-            icon: 'file-alt',
+            icon: 'tile-month',
             ...report(ReportsAction.READ_SALES_TAX_LIABILITY_SUMMARY),
           },
         ],
@@ -638,7 +638,7 @@ export const reportTopics = [
     id: 'collections',
     title: 'Collections',
     description: 'Money that reached a bank in the month, by bank and by area.',
-    icon: 'account-balance',
+    icon: 'tile-coins',
     sections: [
       {
         sectionTitle: 'Collections',
@@ -648,7 +648,7 @@ export const reportTopics = [
             description:
               'Money that reached a bank in the month, by bank and by area.',
             link: '/financial-reports/rd-collection',
-            icon: 'account-balance',
+            icon: 'tile-safe',
             ...report(ReportsAction.READ_CUSTOMERS_TRANSACTIONS),
           },
         ],

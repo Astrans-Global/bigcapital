@@ -34,12 +34,12 @@
 
   &__grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
     gap: 16px;
   }
 
   &__tile {
-    --tile-height: 132px;
+    --tile-height: 156px;
     display: flex;
     flex-direction: row;
     align-items: center;
@@ -65,7 +65,8 @@
     flex: 0 0 auto;
     display: flex;
     align-items: center;
-    color: var(--color-primary);
+    color: var(--color-tile-icon);
+    transition: color 180ms ease;
 
     .bp4-icon,
     svg {
@@ -86,14 +87,14 @@
   }
 
   &__name {
-    font-size: 17px;
+    font-size: 28px;
     font-weight: 600;
     line-height: 1.25;
     color: var(--color-report-item-text);
     overflow: hidden;
     display: -webkit-box;
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
+    -webkit-line-clamp: 3;
     transition: font-size 180ms ease, transform 180ms ease;
   }
 
@@ -110,8 +111,12 @@
 
   &__tile:hover,
   &__tile:focus {
+    .homepage-tiles__media {
+      color: var(--color-tile-icon-hover);
+    }
+
     .homepage-tiles__name {
-      font-size: 13px;
+      font-size: 20px;
       transform: translateY(-4px);
     }
 

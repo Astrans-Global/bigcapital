@@ -648,6 +648,366 @@ export default {
     ],
     viewBox: '0 0 16 16',
   },
+  'tile-quote': {
+    path: [
+      'M8 12h34a8 8 0 0 1 8 8v16a8 8 0 0 1-8 8H30l-10 12V44H14a8 8 0 0 1-8-8V20a8 8 0 0 1 8-8zM18 22h5v12h-5zM30 22h5v12h-5z',
+    ],
+    viewBox: '0 0 64 64',
+  },
+  'tile-estimate': {
+    path: [
+      'M20 4h24v10h-24zM12 10h40v48h-40zM22 24h20v4h-20zM22 34h20v4h-20zM22 44h12v4h-12z',
+    ],
+    viewBox: '0 0 64 64',
+  },
+  'tile-invoice': {
+    path: [
+      'M14 6h26v14h14v38H14zM36 42a8 8 0 1 0 16 0a8 8 0 1 0 -16 0M41 42a3 3 0 1 0 6 0a3 3 0 1 0 -6 0',
+    ],
+    viewBox: '0 0 64 64',
+  },
+  'tile-truck': {
+    path: [
+      'M4 28h34v14h-34zM36 22h14l10 10v10H36zM40 26h10v8h-10zM8 46a8 8 0 1 0 16 0a8 8 0 1 0 -16 0M13 46a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M40 46a8 8 0 1 0 16 0a8 8 0 1 0 -16 0M45 46a3 3 0 1 0 6 0a3 3 0 1 0 -6 0',
+    ],
+    viewBox: '0 0 64 64',
+  },
+  'tile-receipt': {
+    path: [
+      'M16 4h32v46l-5-4-5 4-5-4-6 4-5-4-6 4V4zM24 14h16v4h-16zM24 24h16v4h-16zM24 34h10v4h-10z',
+    ],
+    viewBox: '0 0 64 64',
+  },
+  'tile-return': {
+    path: [
+      'M46 14H26l8-8-6-6L10 22l18 18 6-6-8-8h20v10H28v8h26V14z',
+    ],
+    viewBox: '0 0 64 64',
+  },
+  'tile-payin': {
+    path: [
+      'M8 12h48L32 34zM12 36h40v7h-40zM18 48h28v7h-28z',
+    ],
+    viewBox: '0 0 64 64',
+  },
+  'tile-cash': {
+    path: [
+      'M6 16h46v28h-46zM21 30a8 8 0 1 0 16 0a8 8 0 1 0 -16 0M26 30a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M12 22h5v5h-5zM40 34h5v5h-5z',
+    ],
+    viewBox: '0 0 64 64',
+  },
+  'tile-cheque': {
+    path: [
+      'M4 20h56v24h-56zM12 28h20v3h-20zM12 35h12v3h-12zM40 36c6 0 10 3 16 5H40z',
+    ],
+    viewBox: '0 0 64 64',
+  },
+  'tile-crate': {
+    path: [
+      'M8 14h48v6h-48zM8 29h48v6h-48zM8 44h48v6h-48zM8 14h6v36h-6zM50 14h6v36h-6zM22 14h6v36h-6zM36 14h6v36h-6z',
+    ],
+    viewBox: '0 0 64 64',
+  },
+  'tile-refresh': {
+    path: [
+      'M16 34a16 16 0 1 0 32 0a16 16 0 1 0 -32 0M24 34a8 8 0 1 0 16 0a8 8 0 1 0 -16 0M28 8h16l-8 12zM20 48h16l-8 12z',
+    ],
+    viewBox: '0 0 64 64',
+  },
+  'tile-payout': {
+    path: [
+      'M8 40h48L32 16zM12 46h40v7h-40zM18 8h28v7h-28z',
+    ],
+    viewBox: '0 0 64 64',
+  },
+  'tile-people': {
+    path: [
+      'M10 16a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M6 28c0-6 4-10 10-10s10 4 10 10v10H6zM32 14a8 8 0 1 0 16 0a8 8 0 1 0 -16 0M26 30c0-8 6-12 14-12s14 4 14 12v14H26z',
+    ],
+    viewBox: '0 0 64 64',
+  },
+  'tile-shop': {
+    path: [
+      'M6 22h52l-6 10H12zM14 32h36v24h-36zM28 42h8v14h-8z',
+    ],
+    viewBox: '0 0 64 64',
+  },
+  'tile-pin': {
+    path: [
+      'M32 4C20 4 12 14 12 26c0 14 20 34 20 34s20-20 20-34C52 14 44 4 32 4zM25 24a7 7 0 1 0 14 0a7 7 0 1 0 -14 0',
+    ],
+    viewBox: '0 0 64 64',
+  },
+  'tile-skyline': {
+    path: [
+      'M4 34h12v22h-12zM16 16h14v40h-14zM30 26h12v30h-12zM42 10h16v46h-16zM46 18h5v6h-5zM20 24h5v6h-5z',
+    ],
+    viewBox: '0 0 64 64',
+  },
+  'tile-badge': {
+    path: [
+      'M18 6h28l8 10v24l-8 10H18l-8-10V16zM26 24a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M20 36c2-6 6-8 12-8s10 2 12 8z',
+    ],
+    viewBox: '0 0 64 64',
+  },
+  'tile-cube': {
+    path: [
+      'M32 4l26 14v28L32 60 6 46V18zm0 8L14 22v20l18 10V30zm8 8l16-8v20L40 52z',
+    ],
+    viewBox: '0 0 64 64',
+  },
+  'tile-folder': {
+    path: [
+      'M6 16h20l6 8h26v30H6z',
+    ],
+    viewBox: '0 0 64 64',
+  },
+  'tile-tag': {
+    path: [
+      'M4 16h28l24 16-16 16L4 32zM14 28a4 4 0 1 0 8 0a4 4 0 1 0 -8 0',
+    ],
+    viewBox: '0 0 64 64',
+  },
+  'tile-sliders': {
+    path: [
+      'M8 12h48v6h-48zM8 29h48v6h-48zM8 46h48v6h-48zM16 8h10v14h-10zM34 25h10v14h-10zM22 42h10v14h-10z',
+    ],
+    viewBox: '0 0 64 64',
+  },
+  'tile-swap': {
+    path: [
+      'M4 16h36l-8-10 8-2 16 16-16 16-8-2 8-10H4zM60 36H24l8 10-8 2L8 32l16-16 8 2-8 10h36z',
+    ],
+    viewBox: '0 0 64 64',
+  },
+  'tile-bank': {
+    path: [
+      'M4 26h56L32 6zM8 30h8v18h-8zM22 30h8v18h-8zM36 30h8v18h-8zM50 30h8v18h-8zM4 50h56v8h-56z',
+    ],
+    viewBox: '0 0 64 64',
+  },
+  'tile-check': {
+    path: [
+      'M6 32a26 26 0 1 0 52 0a26 26 0 1 0 -52 0M18 32l8 10 18-20-5-4-13 14-5-6z',
+    ],
+    viewBox: '0 0 64 64',
+  },
+  'tile-funnel': {
+    path: [
+      'M6 8h52L40 32v14l-16 8V32z',
+    ],
+    viewBox: '0 0 64 64',
+  },
+  'tile-nodes': {
+    path: [
+      'M24 4h16v12h-16zM4 44h16v12h-16zM44 44h16v12h-16zM29 16h6v14h-6zM12 30h40v6h-40zM9 30h6v14h-6zM49 30h6v14h-6z',
+    ],
+    viewBox: '0 0 64 64',
+  },
+  'tile-book': {
+    path: [
+      'M6 10h24v44h-24zM34 10h24v44h-24zM28 14h8v36h-8z',
+    ],
+    viewBox: '0 0 64 64',
+  },
+  'tile-lock': {
+    path: [
+      'M22 28V18a10 10 0 0 1 20 0v10h8v28H14V28zm8 0h8v-8a4 4 0 0 0-8 0zM29 40a3 3 0 1 0 6 0a3 3 0 1 0 -6 0',
+    ],
+    viewBox: '0 0 64 64',
+  },
+  'tile-percent': {
+    path: [
+      'M10 18a8 8 0 1 0 16 0a8 8 0 1 0 -16 0M15 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M38 46a8 8 0 1 0 16 0a8 8 0 1 0 -16 0M43 46a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M48 8L16 56h-8L40 8z',
+    ],
+    viewBox: '0 0 64 64',
+  },
+  'tile-wallet': {
+    path: [
+      'M6 16h44v34h-44zM36 28h22v12h-22zM47 34a3 3 0 1 0 6 0a3 3 0 1 0 -6 0',
+    ],
+    viewBox: '0 0 64 64',
+  },
+  'tile-pie': {
+    path: [
+      'M8 32a24 24 0 1 0 48 0a24 24 0 1 0 -48 0M32 32V8a24 24 0 0 1 24 24z',
+    ],
+    viewBox: '0 0 64 64',
+  },
+  'tile-trend': {
+    path: [
+      'M6 52h52v6h-52zM8 44l16-18 10 8 18-22 6 4-24 28-10-8-12 14z',
+    ],
+    viewBox: '0 0 64 64',
+  },
+  'tile-bag': {
+    path: [
+      'M16 24h32l4 34H12zM24 24v-4a8 8 0 0 1 16 0v4h-6v-4a2 2 0 0 0-4 0v4z',
+    ],
+    viewBox: '0 0 64 64',
+  },
+  'tile-shelves': {
+    path: [
+      'M6 6h8v52h-8zM50 6h8v52h-8zM6 12h52v6h-52zM6 30h52v6h-52zM6 48h52v6h-52z',
+    ],
+    viewBox: '0 0 64 64',
+  },
+  'tile-shield': {
+    path: [
+      'M32 4l24 8v16c0 16-10 26-24 32C18 54 8 44 8 28V12z',
+    ],
+    viewBox: '0 0 64 64',
+  },
+  'tile-coins': {
+    path: [
+      'M16 18c0-6 7-10 16-10s16 4 16 10-7 10-16 10-16-4-16-10zM16 30c0-4 7-8 16-8s16 4 16 8v4c0 6-7 10-16 10s-16-4-16-10zM16 44c0-4 7-8 16-8s16 4 16 8v4c0 6-7 10-16 10s-16-4-16-10z',
+    ],
+    viewBox: '0 0 64 64',
+  },
+  'tile-taccount': {
+    path: [
+      'M6 8h52v8h-52zM28 16h8v40h-8zM8 28h16v6h-16zM40 28h16v6h-16zM8 44h16v6h-16zM40 44h16v6h-16z',
+    ],
+    viewBox: '0 0 64 64',
+  },
+  'tile-grid': {
+    path: [
+      'M8 8h48v6h-48zM8 22h48v6h-48zM8 36h48v6h-48zM8 50h48v6h-48zM8 8h6v48h-6zM22 8h6v48h-6zM36 8h6v48h-6zM50 8h6v48h-6z',
+    ],
+    viewBox: '0 0 64 64',
+  },
+  'tile-plusminus': {
+    path: [
+      'M8 14h22v8h-22zM15 8h8v22h-8zM36 40h22v8h-22z',
+    ],
+    viewBox: '0 0 64 64',
+  },
+  'tile-waves': {
+    path: [
+      'M4 20c8 0 8-8 14-8s6 8 14 8 6-8 14-8 6 8 14 8v8c-8 0-8 8-14 8s-6-8-14-8-6 8-14 8-6-8-14-8zM4 40c8 0 8-8 14-8s6 8 14 8 6-8 14-8 6 8 14 8v8c-8 0-8 8-14 8s-6-8-14-8-6 8-14 8-6-8-14-8z',
+    ],
+    viewBox: '0 0 64 64',
+  },
+  'tile-spiral': {
+    path: [
+      'M16 6h40v52h-40zM12 16a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M12 28a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M12 40a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M12 52a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M28 16h20v4h-20zM28 28h20v4h-20zM28 40h12v4h-12z',
+    ],
+    viewBox: '0 0 64 64',
+  },
+  'tile-closedbook': {
+    path: [
+      'M14 8h36v48h-36zM18 8h6v48h-6zM22 18h22v4h-22zM22 28h22v4h-22z',
+    ],
+    viewBox: '0 0 64 64',
+  },
+  'tile-clock': {
+    path: [
+      'M6 32a26 26 0 1 0 52 0a26 26 0 1 0 -52 0M30 14h6v16l12 8-4 5-14-9z',
+    ],
+    viewBox: '0 0 64 64',
+  },
+  'tile-calendar': {
+    path: [
+      'M10 12h44v42h-44zM10 12h44v12h-44zM18 6h6v12h-6zM40 6h6v12h-6zM24 34h8v8h-8z',
+    ],
+    viewBox: '0 0 64 64',
+  },
+  'tile-hourglass': {
+    path: [
+      'M14 6h36v8L36 32l14 18v8H14v-8l14-18L14 14z',
+    ],
+    viewBox: '0 0 64 64',
+  },
+  'tile-bars': {
+    path: [
+      'M8 36h12v18h-12zM26 20h12v34h-12zM44 8h12v46h-12z',
+    ],
+    viewBox: '0 0 64 64',
+  },
+  'tile-list': {
+    path: [
+      'M8 10h10v10h-10zM24 12h32v6h-32zM8 28h10v10h-10zM24 30h32v6h-32zM8 46h10v10h-10zM24 48h32v6h-32z',
+    ],
+    viewBox: '0 0 64 64',
+  },
+  'tile-coin': {
+    path: [
+      'M8 32a24 24 0 1 0 48 0a24 24 0 1 0 -48 0M16 32a16 16 0 1 0 32 0a16 16 0 1 0 -32 0M29 20h6v8h-6zM24 26h16v6h-16zM29 32h6v12h-6z',
+    ],
+    viewBox: '0 0 64 64',
+  },
+  'tile-split': {
+    path: [
+      'M6 8h24v48h-24zM34 8h24v48h-24z',
+    ],
+    viewBox: '0 0 64 64',
+  },
+  'tile-road': {
+    path: [
+      'M10 4l14 56h-8L4 4zM54 4L40 60h8l12-56zM30 8h4v10h-4zM30 26h4v10h-4zM30 44h4v10h-4z',
+    ],
+    viewBox: '0 0 64 64',
+  },
+  'tile-layers': {
+    path: [
+      'M8 10h48v10h-48zM14 26h42v10h-42zM20 42h36v10h-36z',
+    ],
+    viewBox: '0 0 64 64',
+  },
+  'tile-cart': {
+    path: [
+      'M4 10h10v6h-10zM16 12h36l-8 22H24zM22 50a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M40 50a6 6 0 1 0 12 0a6 6 0 1 0 -12 0',
+    ],
+    viewBox: '0 0 64 64',
+  },
+  'tile-stamp': {
+    path: [
+      'M22 6h20v16h-20zM22 28a10 10 0 1 0 20 0a10 10 0 1 0 -20 0M12 40h40v6h-40zM8 50h48v8h-48z',
+    ],
+    viewBox: '0 0 64 64',
+  },
+  'tile-pricetag': {
+    path: [
+      'M6 8h24l26 26-16 16L6 24zM14 20a4 4 0 1 0 8 0a4 4 0 1 0 -8 0',
+    ],
+    viewBox: '0 0 64 64',
+  },
+  'tile-search': {
+    path: [
+      'M10 26a16 16 0 1 0 32 0a16 16 0 1 0 -32 0M18 26a8 8 0 1 0 16 0a8 8 0 1 0 -16 0M36 36l16 18-6 6L30 40z',
+    ],
+    viewBox: '0 0 64 64',
+  },
+  'tile-gem': {
+    path: [
+      'M6 24L18 8h28l12 16-24 32z',
+    ],
+    viewBox: '0 0 64 64',
+  },
+  'tile-warehouse': {
+    path: [
+      'M4 30L32 6l28 24v28H4zM22 36h20v22h-20z',
+    ],
+    viewBox: '0 0 64 64',
+  },
+  'tile-seal': {
+    path: [
+      'M32 4l5 12 12 2-9 8 3 12-11-6-11 6 3-12-9-8 12-2z',
+    ],
+    viewBox: '0 0 64 64',
+  },
+  'tile-month': {
+    path: [
+      'M8 14h48v42h-48zM8 14h48v10h-48zM16 6h6v12h-6zM42 6h6v12h-6zM8 32h48v4h-48zM8 44h48v4h-48zM22 24h4v32h-4zM38 24h4v32h-4z',
+    ],
+    viewBox: '0 0 64 64',
+  },
+  'tile-safe': {
+    path: [
+      'M8 10h48v44h-48zM20 32a12 12 0 1 0 24 0a12 12 0 1 0 -24 0M28 32a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M40 30h8v4h-8z',
+    ],
+    viewBox: '0 0 64 64',
+  },
   clipboard: {
     path: [
       'M11,2c0-0.55-0.45-1-1-1h0.22C9.88,0.4,9.24,0,8.5,0S7.12,0.4,6.78,1H7C6.45,1,6,1.45,6,2v1h5V2z M13,2h-1v2H5V2H4C3.45,2,3,2.45,3,3v12c0,0.55,0.45,1,1,1h9c0.55,0,1-0.45,1-1V3C14,2.45,13.55,2,13,2z',
