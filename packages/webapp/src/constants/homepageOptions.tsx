@@ -316,22 +316,6 @@ export const homepageSections = [
   },
 ];
 
-export function reportListPath(pathname) {
-  const path = String(pathname || '').split('?')[0];
-  for (let topicIndex = 0; topicIndex < reportTopics.length; topicIndex += 1) {
-    const topic = reportTopics[topicIndex];
-    for (let sectionIndex = 0; sectionIndex < topic.sections.length; sectionIndex += 1) {
-      const section = topic.sections[sectionIndex];
-      for (let shortcutIndex = 0; shortcutIndex < section.shortcuts.length; shortcutIndex += 1) {
-        if (section.shortcuts[shortcutIndex].link === path) {
-          return `/home/reports/${topic.id}`;
-        }
-      }
-    }
-  }
-  return null;
-}
-
 export const reportTopics = [
   {
     id: 'accounting',

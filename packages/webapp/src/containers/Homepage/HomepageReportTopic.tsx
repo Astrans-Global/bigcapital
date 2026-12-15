@@ -5,7 +5,7 @@ import { DashboardInsider } from '@/components/Dashboard';
 import { reportTopics } from '@/constants/homepageOptions';
 import { withDashboardActions } from '@/containers/Dashboard/withDashboardActions';
 import { useFilterShortcutBoxesSection } from './components';
-import { ShortcutBoxesSection } from './ShortcutBoxesSection';
+import { ShortcutBoxesList } from './ShortcutBoxesSection';
 import '@/style/pages/HomePage/HomePage.scss';
 
 function HomepageReportTopicContent({ topic }) {
@@ -18,7 +18,7 @@ function HomepageReportTopicContent({ topic }) {
       </Link>
       <h1 className="homepage-tiles__heading">{topic.title}</h1>
       {sections.length ? (
-        <ShortcutBoxesSection section={topic.sections} />
+        <ShortcutBoxesList sections={sections} />
       ) : (
         <p className="homepage-tiles__empty">
           You do not have access to these reports.

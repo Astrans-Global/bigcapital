@@ -131,8 +131,9 @@ function useFilterSidebarItemSubscriptionPredicater() {
 function useFilterSidebarMenuAbility(menu) {
   const { predicate: predFeature } = useFilterSidebarItemFeaturePredicater();
   const { predicate: predAbility } = useFilterSidebarItemAbilityPredicater();
-  const { predicate: predSubscription } =
-    useFilterSidebarItemSubscriptionPredicater();
+  // The subscription predicate is not applied to the menu. The hook is still
+  // called so useSubscription() keeps loading the subscription query.
+  useFilterSidebarItemSubscriptionPredicater();
 
   const filtered = deepdash.filterDeep(
     menu,

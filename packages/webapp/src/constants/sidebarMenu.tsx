@@ -401,7 +401,7 @@ export const SidebarMenu = [
             type: ISidebarMenuItemType.Link,
             permission: {
               subject: AbilitySubject.Vendor,
-              ability: VendorAction.Create,
+              ability: VendorAction.View,
             },
           },
           {

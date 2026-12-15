@@ -1609,7 +1609,7 @@ export const getDashboardRoutes = () => [
       })),
     ),
     breadcrumb: 'Reports',
-    backLink: true,
+    backLink: false,
     subscriptionActive: [SUBSCRIPTION_TYPE.MAIN],
   },
   // Homepage

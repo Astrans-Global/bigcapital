@@ -4,23 +4,6 @@
   --tile-deep: #000b3f;
   --tile-shadow: rgba(1, 17, 94, 0.28);
   padding: 20px 24px 40px;
-}
-
-body.bp4-dark .homepage-tiles {
-  --tile-shine: #f7fbff;
-  --tile-face: #c5d4e6;
-  --tile-deep: #7f93ab;
-  --tile-shadow: rgba(0, 0, 0, 0.5);
-}
-
-body.bp4-dark .homepage-tiles__tile:hover,
-body.bp4-dark .homepage-tiles__tile:focus {
-  --tile-shine: #ffffff;
-  --tile-face: #f2f7fc;
-  --tile-deep: #d7e2ef;
-}
-
-.homepage-tiles {
 
   &__back {
     display: inline-block;
@@ -161,5 +144,60 @@ body.bp4-dark .homepage-tiles__tile:focus {
   &__empty {
     color: var(--color-report-item-text);
     margin: 0;
+  }
+}
+
+// Dark theme overrides (higher specificity than the light rules above).
+body.bp4-dark .homepage-tiles {
+  --tile-shine: #f7fbff;
+  --tile-face: #c5d4e6;
+  --tile-deep: #7f93ab;
+  --tile-shadow: rgba(0, 0, 0, 0.5);
+}
+
+body.bp4-dark .homepage-tiles__tile:hover,
+body.bp4-dark .homepage-tiles__tile:focus {
+  --tile-shine: #ffffff;
+  --tile-face: #f2f7fc;
+  --tile-deep: #d7e2ef;
+}
+
+// Responsive grid. 4 per row from 1200px up, then 3 / 2 / 1.
+@media (max-width: 1199.98px) {
+  .homepage-tiles__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 899.98px) {
+  .homepage-tiles__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 599.98px) {
+  .homepage-tiles__grid {
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+  }
+}
+
+// Touch devices cannot hover: always show the description at the hover size.
+@media (hover: none) {
+  .homepage-tiles .homepage-tiles__tile .homepage-tiles__name {
+    font-size: 14px;
+    transform: none;
+  }
+
+  .homepage-tiles .homepage-tiles__tile .homepage-tiles__desc {
+    max-height: none;
+    opacity: 1;
+    margin-top: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .homepage-tiles__name,
+  .homepage-tiles__desc {
+    transition: none;
   }
 }

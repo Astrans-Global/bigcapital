@@ -1,7 +1,6 @@
 // @ts-nocheck
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { For } from '@/components';
 import iconPaths from '@/static/json/icons';
 
 import { useFilterShortcutBoxesSection } from './components';
@@ -47,33 +46,73 @@ function TileGlyph({ name }) {
 }
 
 function ShortcutBox({ title, link, description, icon }) {
+  const uid = React.useId().replace(/:/g, '');
+  const nameId = `tile-name-${uid}`;
+  const descId = `tile-desc-${uid}`;
+  const hasGlyph = Boolean(icon && iconPaths[icon] && iconPaths[icon].path);
+
   return (
-    <Link className="homepage-tiles__tile" to={link}>
-      {icon ? (
+    <Link
+      className="homepage-tiles__tile"
+      to={link}
+      aria-labelledby={nameId}
+      aria-describedby={description ? descId : undefined}
+    >
+      {hasGlyph ? (
         <span className="homepage-tiles__media">
           <TileGlyph name={icon} />
         </span>
       ) : null}
       <span className="homepage-tiles__copy">
-        <span className="homepage-tiles__name">{title}</span>
-        <span className="homepage-tiles__desc">{description}</span>
+        <span id={nameId} className="homepage-tiles__name">
+          {title}
+        </span>
+        {description ? (
+          <span id={descId} className="homepage-tiles__desc">
+            {description}
+          </span>
+        ) : null}
       </span>
     </Link>
   );
 }
 
-function ShortcutBoxes({ sectionTitle, shortcuts }) {
+function ShortcutBoxesGroup({ sectionTitle, shortcuts }) {
   return (
     <section className="homepage-tiles__section">
       <div className="homepage-tiles__title">{sectionTitle}</div>
       <div className="homepage-tiles__grid">
-        <For render={ShortcutBox} of={shortcuts} />
+        {shortcuts.map((shortcut, index) => (
+          <ShortcutBox
+            key={`${shortcut.link}-${index}`}
+            title={shortcut.title}
+            link={shortcut.link}
+            description={shortcut.description}
+            icon={shortcut.icon}
+          />
+        ))}
       </div>
     </section>
   );
 }
 
+/** Renders sections that are already permission-filtered. */
+export function ShortcutBoxesList({ sections }) {
+  return (
+    <>
+      {sections.map(({ sectionTitle, shortcuts }, index) => (
+        <ShortcutBoxesGroup
+          key={`${sectionTitle}-${index}`}
+          sectionTitle={sectionTitle}
+          shortcuts={shortcuts}
+        />
+      ))}
+    </>
+  );
+}
+
+/** Filters the given sections by permission/feature, then renders them. */
 export function ShortcutBoxesSection({ section }) {
-  const BoxSection = useFilterShortcutBoxesSection(section);
-  return <For render={ShortcutBoxes} of={BoxSection} />;
+  const visibleSections = useFilterShortcutBoxesSection(section);
+  return <ShortcutBoxesList sections={visibleSections} />;
 }

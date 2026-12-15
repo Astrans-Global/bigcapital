@@ -1,6 +1,7 @@
 // @ts-nocheck
 import React from 'react';
 import * as R from 'ramda';
+import intl from 'react-intl-universal';
 
 import { SidebarOverlay } from './SidebarOverlay';
 import { withDashboardSidebarActions } from '@/containers/Dashboard/Sidebar/withDashboardSidebarActions';
@@ -45,12 +46,14 @@ function SidebarOverlayBindedRouter({ sidebarSubmenuId, ...rest }) {
   const onBack = parentId
     ? () => openSidebarSubmenu({ submenuId: parentId })
     : null;
+  // react-intl-universal returns '' for a missing key, so keep an English fallback.
+  const backLabel = intl.get('sidebar.back_to_reports') || '← Back to reports';
 
   return (
     <SidebarOverlay
       items={sidebarItems}
       onBack={onBack}
-      backLabel="← Back to reports"
+      backLabel={backLabel}
       {...rest}
     />
   );

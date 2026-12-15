@@ -2,7 +2,7 @@
 import React from 'react';
 import withBreadcrumbs from 'react-router-breadcrumbs-hoc';
 import { useHistory, useLocation } from 'react-router-dom';
-import { reportListPath } from '@/constants/homepageOptions';
+import { reportTopicByPath } from '@/constants/reportRoutes';
 
 import { If, Icon } from '@/components';
 import { FormattedMessage as T } from '@/components';
@@ -15,9 +15,9 @@ function DashboardBackLink({ dashboardBackLink, breadcrumbs }) {
   const crumb = breadcrumbs[breadcrumbs.length - 2];
 
   const handleClick = (event) => {
-    const topicList = reportListPath(pathname);
-    const url = topicList
-      ? topicList
+    const topicId = reportTopicByPath(pathname);
+    const url = topicId
+      ? `/home/reports/${topicId}`
       : typeof dashboardBackLink === 'string'
         ? dashboardBackLink
         : crumb.match.url;

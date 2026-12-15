@@ -74,11 +74,11 @@ interface SidebarOverlayItemProps {
 }
 
 /**
- * Sidebar overlay item.
+ * Sidebar overlay topic row. Opens that topic's own submenu.
  * @param   {SidebarOverlayItemProps} props -
  * @returns {JSX.Element}
  */
-function SidebarOverlayTopic({ item }) {
+function SidebarOverlayTopic({ item }: SidebarOverlayItemProps) {
   const { openSidebarSubmenu } = useSidebarSubmnuActions();
 
   return (
@@ -93,8 +93,12 @@ function SidebarOverlayTopic({ item }) {
   );
 }
 
+/**
+ * Sidebar overlay row. Picks the renderer by item type.
+ * @param   {SidebarOverlayItemProps} props -
+ * @returns {JSX.Element}
+ */
 function SidebarOverlayItem({ item }: SidebarOverlayItemProps) {
-  //
   return item.type === ISidebarMenuItemType.Group ? (
     <SidebarOverlayLabel text={item.text} />
   ) : item.type === ISidebarMenuItemType.Overlay ? (
@@ -129,7 +133,7 @@ function SidebarOverlayMenu({ items }: ISidebarOverlayMenu) {
       {rows.map((item, index) =>
         item && item.type ? (
           <SidebarOverlayItem
-            key={item.overlayId || item.href || `${item.type}-${index}`}
+            key={`${item.type}-${item.overlayId || item.href || 'row'}-${index}`}
             item={item}
           />
         ) : null,
@@ -140,6 +144,12 @@ function SidebarOverlayMenu({ items }: ISidebarOverlayMenu) {
 
 export interface SidebarOverlayProps extends OverlayProps {
   items: ISidebarMenuItem[];
+  /** Optional heading shown above the items. */
+  label?: string;
+  /** When set, a back button is shown first and calls this on click. */
+  onBack?: (() => void) | null;
+  /** Text of the back button. */
+  backLabel?: string;
 }
 
 /**
