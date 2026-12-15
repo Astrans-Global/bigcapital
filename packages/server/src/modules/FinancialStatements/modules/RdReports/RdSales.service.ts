@@ -35,7 +35,6 @@ export interface SalesItem {
 
 export interface SalesCell {
   areaId: number;
-  areaName: string;
   customerId: number;
   customerName: string;
   itemId: number;
@@ -68,12 +67,12 @@ export class RdSalesService {
       .query()
       .where('dmsStatus', 'delivered')
       .whereBetween('invoiceDate', [bounds.from, bounds.to])
-      .withGraphFetched('[entries.item.subcategory, customer.area]');
+      .withGraphFetched('[entries.item.subcategory, customer]');
     const credits = await this.creditNoteModel()
       .query()
       .whereNotNull('openedAt')
       .whereBetween('creditNoteDate', [bounds.from, bounds.to])
-      .withGraphFetched('[entries.item.subcategory, customer.area]');
+      .withGraphFetched('[entries.item.subcategory, customer]');
 
     const items = new Map<number, SalesItem>();
     const cells = new Map<string, SalesCell>();
@@ -83,7 +82,6 @@ export class RdSalesService {
     const addDocument = (doc: any, sign: number, countsInvoice: boolean) => {
       const rate = invoiceVatRate(doc.entries);
       const areaId = doc.customer?.areaId ? Number(doc.customer.areaId) : null;
-      const areaName = doc.customer?.area?.name || '';
       const customerId = Number(doc.customerId) || 0;
       const customerName = doc.customer?.displayName || 'Customer';
       if (countsInvoice && areaId) {
@@ -119,7 +117,6 @@ export class RdSalesService {
         const key = `${areaId}:${customerId}:${entry.itemId}`;
         const current = cells.get(key) || {
           areaId,
-          areaName,
           customerId,
           customerName,
           itemId: entry.itemId,
@@ -227,7 +224,7 @@ export class RdSalesService {
 
     const files: Array<{ name: string; data: Buffer }> = [];
     for (const area of areas) {
-      const workbook = await workbookFromBuffer(Buffer.from(bytes));
+      const workbook = await workbookFromBuffer(bytes);
       const template = parseOutletTemplate(workbook);
       const buffer = await this.fillArea(
         workbook,
@@ -335,15 +332,16 @@ export class RdSalesService {
       maps,
     );
     const rowByKey = new Map(template.items.map((row) => [row.key, row]));
+    const matchByItem = new Map(resolved.items.map((item) => [item.itemId, item]));
     const customers = new Map<number, string>();
     cells.forEach((cell) => {
-      const match = resolved.items.find((item) => item.itemId === cell.itemId);
+      const match = matchByItem.get(cell.itemId);
       if (!match?.templateRowKey) return;
       if (!customers.has(cell.customerId)) customers.set(cell.customerId, cell.customerName);
     });
     const nets = new Map<number, { qty: number; value: number }>();
     cells.forEach((cell) => {
-      const match = resolved.items.find((item) => item.itemId === cell.itemId);
+      const match = matchByItem.get(cell.itemId);
       if (!match?.templateRowKey) return;
       const current = nets.get(cell.customerId) || { qty: 0, value: 0 };
       current.qty += cell.qty;
@@ -403,7 +401,7 @@ export class RdSalesService {
       });
       const byItem = cells.filter((cell) => cell.customerId === customerId);
       byItem.forEach((cell) => {
-        const match = resolved.items.find((item) => item.itemId === cell.itemId);
+        const match = matchByItem.get(cell.itemId);
         const templateRow = match?.templateRowKey
           ? rowByKey.get(match.templateRowKey)
           : undefined;

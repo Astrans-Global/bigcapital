@@ -1,9 +1,14 @@
 import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import * as fs from 'fs';
 import * as path from 'path';
+import { Knex } from 'knex';
+import * as ExcelJS from 'exceljs';
 import { TenantModelProxy } from '@/modules/System/models/TenantBaseModel';
+import { UnitOfWork } from '@/modules/Tenancy/TenancyDB/UnitOfWork.service';
 import { CustomerArea } from '@/modules/CustomerAreas/models/CustomerArea.model';
 import { Account } from '@/modules/Accounts/models/Account.model';
+import { Item } from '@/modules/Items/models/Item';
+import { Bill } from '@/modules/Bills/models/Bill';
 import { ItemSubcategory } from '@/modules/ItemSubcategories/models/ItemSubcategory.model';
 import { FinancialSheetMeta } from '../../common/FinancialSheetMeta';
 import {
@@ -14,14 +19,13 @@ import {
   RdReportTemplate,
   RdSubcategoryBucket,
 } from './RdReports.models';
-import { RD_BUCKETS, bucketFromLabel } from './RdReports.util';
+import { bucketFromLabel, isZipSignature, readZip } from './RdReports.util';
 import {
   OutletTemplate,
   parseBreakdownTemplate,
   parseOutletTemplate,
   workbookFromBuffer,
 } from './RdTemplate';
-import * as ExcelJS from 'exceljs';
 
 const SHIPPED = {
   outlet: 'outlet-wise-rd.xlsx',
@@ -52,7 +56,30 @@ export class RdSettingsService {
     @Inject(ItemSubcategory.name)
     private readonly subcategoryModel: TenantModelProxy<typeof ItemSubcategory>,
     private readonly sheetMeta: FinancialSheetMeta,
+    private readonly uow: UnitOfWork,
+    @Inject(Item.name)
+    private readonly itemModel: TenantModelProxy<typeof Item>,
+    @Inject(Bill.name)
+    private readonly billModel: TenantModelProxy<typeof Bill>,
   ) {}
+
+  private lastBy<T>(rows: T[], key: (row: T) => number): T[] {
+    return Array.from(new Map(rows.map((row) => [key(row), row])).values());
+  }
+
+  private async assertAllExist(
+    model: () => any,
+    ids: number[],
+    trx: Knex.Transaction,
+    message: string,
+    extra?: (query: any) => any,
+  ) {
+    if (!ids.length) return;
+    let query = model().query(trx).whereIn('id', ids);
+    if (extra) query = extra(query);
+    const found = await query.select('id');
+    if (found.length !== ids.length) throw new BadRequestException(message);
+  }
 
   public async maps() {
     return this.mapModel().query();
@@ -129,16 +156,22 @@ export class RdSettingsService {
   public async saveMaps(
     maps: Array<{ itemId: number; templateRowKey?: string | null; skipped: boolean }>,
   ) {
-    for (const map of maps) {
-      await this.mapModel().query().delete().where('itemId', map.itemId);
-      if (!map.skipped && !map.templateRowKey) continue;
-      await this.mapModel().query().insert({
-        itemId: map.itemId,
-        templateRowKey: map.skipped ? null : map.templateRowKey || null,
-        skipped: map.skipped,
-      });
-    }
-    return { ok: true };
+    const rows = this.lastBy(maps, (map) => map.itemId);
+    return this.uow.withTransaction(async (trx: Knex.Transaction) => {
+      const ids = rows.map((row) => row.itemId);
+      await this.assertAllExist(this.itemModel, ids, trx, 'One of the items was not found.');
+      const inserts = rows
+        .map((row) => {
+          const key = (row.templateRowKey || '').trim();
+          if (row.skipped) return { itemId: row.itemId, templateRowKey: null, skipped: true };
+          if (key) return { itemId: row.itemId, templateRowKey: key, skipped: false };
+          return null;
+        })
+        .filter(Boolean);
+      if (ids.length) await this.mapModel().query(trx).delete().whereIn('itemId', ids);
+      if (inserts.length) await this.mapModel().query(trx).insert(inserts as any);
+      return { ok: true };
+    });
   }
 
   public async saveAreas(
@@ -149,95 +182,129 @@ export class RdSettingsService {
       blockTitle?: string | null;
     }>,
   ) {
-    for (const area of areas) {
-      const patch = {
-        salesPersonName: area.salesPersonName || null,
-        distributorName: area.distributorName || null,
-        blockTitle: area.blockTitle || null,
-      };
-      const existing = await this.areaSettingModel()
-        .query()
-        .findOne({ areaId: area.areaId });
-      if (existing) {
-        await this.areaSettingModel()
-          .query()
-          .patch(patch)
-          .where('areaId', area.areaId);
-      } else {
-        await this.areaSettingModel().query().insert({
-          areaId: area.areaId,
-          ...patch,
-        });
+    const rows = this.lastBy(areas, (area) => area.areaId);
+    return this.uow.withTransaction(async (trx: Knex.Transaction) => {
+      await this.assertAllExist(
+        this.areaModel,
+        rows.map((row) => row.areaId),
+        trx,
+        'One of the areas was not found.',
+      );
+      for (const area of rows) {
+        const patch = {
+          salesPersonName: area.salesPersonName || null,
+          distributorName: area.distributorName || null,
+          blockTitle: area.blockTitle || null,
+        };
+        const existing = await this.areaSettingModel()
+          .query(trx)
+          .findOne({ areaId: area.areaId });
+        if (existing) {
+          await this.areaSettingModel()
+            .query(trx)
+            .patch(patch)
+            .where('areaId', area.areaId);
+        } else {
+          await this.areaSettingModel().query(trx).insert({
+            areaId: area.areaId,
+            ...patch,
+          });
+        }
       }
-    }
-    return { ok: true };
+      return { ok: true };
+    });
   }
 
   public async saveBanks(
     labels: Array<{ accountId: number; shortName?: string | null }>,
   ) {
-    for (const label of labels) {
-      const shortName = (label.shortName || '').trim() || null;
-      await this.bankLabelModel().query().delete().where('accountId', label.accountId);
-      if (!shortName) continue;
-      await this.bankLabelModel().query().insert({
-        accountId: label.accountId,
-        shortName,
-      });
-    }
-    return { ok: true };
+    const rows = this.lastBy(labels, (label) => label.accountId);
+    return this.uow.withTransaction(async (trx: Knex.Transaction) => {
+      const ids = rows.map((row) => row.accountId);
+      await this.assertAllExist(
+        this.accountModel,
+        ids,
+        trx,
+        'One of the bank accounts was not found.',
+        (query) => query.where('accountType', 'bank'),
+      );
+      const inserts = rows
+        .map((row) => ({ accountId: row.accountId, shortName: (row.shortName || '').trim() }))
+        .filter((row) => row.shortName);
+      if (ids.length) await this.bankLabelModel().query(trx).delete().whereIn('accountId', ids);
+      if (inserts.length) await this.bankLabelModel().query(trx).insert(inserts);
+      return { ok: true };
+    });
   }
 
   public async saveBuckets(
     rows: Array<{ subcategoryId: number; bucket?: string | null }>,
   ) {
-    for (const row of rows) {
-      const bucket = bucketFromLabel(row.bucket || '');
-      await this.bucketModel()
-        .query()
-        .delete()
-        .where('subcategoryId', row.subcategoryId);
-      if (!row.bucket) continue;
-      if (!bucket) {
+    const parsed = this.lastBy(rows, (row) => row.subcategoryId).map((row) => {
+      const raw = (row.bucket || '').trim();
+      const bucket = raw ? bucketFromLabel(raw) : null;
+      if (raw && !bucket) {
         throw new BadRequestException(
           'Each subcategory must use one of PCMO, DEO, MCO, INDUSTRIAL, GEAR OIL, or GREASE.',
         );
       }
-      await this.bucketModel().query().insert({
-        subcategoryId: row.subcategoryId,
-        bucket,
-      });
-    }
-    return { ok: true };
+      return { subcategoryId: row.subcategoryId, bucket };
+    });
+    return this.uow.withTransaction(async (trx: Knex.Transaction) => {
+      const ids = parsed.map((row) => row.subcategoryId);
+      await this.assertAllExist(
+        this.subcategoryModel,
+        ids,
+        trx,
+        'One of the subcategories was not found.',
+      );
+      const inserts = parsed.filter((row) => row.bucket);
+      if (ids.length) await this.bucketModel().query(trx).delete().whereIn('subcategoryId', ids);
+      if (inserts.length) await this.bucketModel().query(trx).insert(inserts as any);
+      return { ok: true };
+    });
   }
 
   public async savePicks(
     picks: Array<{ billId: number; areaId?: number | null }>,
   ) {
-    const billIds = picks.map((pick) => pick.billId);
-    if (billIds.length) {
-      await this.pickModel().query().delete().whereIn('billId', billIds);
-    }
-    const rows = picks.filter((pick) => pick.areaId);
-    if (rows.length) {
-      await this.pickModel().query().insert(
-        rows.map((pick) => ({
-          billId: pick.billId,
-          areaId: pick.areaId,
-        })),
-      );
-    }
-    return { ok: true };
-  }
-
-  public async templateStatus() {
-    const rows = await this.templateModel().query();
-    const kinds = new Set(rows.map((row) => row.kind));
-    return {
-      outlet: kinds.has('outlet'),
-      breakdown: kinds.has('breakdown'),
-      buckets: RD_BUCKETS,
-    };
+    const rows = this.lastBy(picks, (pick) => pick.billId);
+    const chosen = rows.filter((pick) => pick.areaId);
+    return this.uow.withTransaction(async (trx: Knex.Transaction) => {
+      if (chosen.length) {
+        await this.assertAllExist(
+          this.areaModel,
+          Array.from(new Set(chosen.map((pick) => pick.areaId as number))),
+          trx,
+          'One of the areas was not found.',
+        );
+        const bills = await this.billModel()
+          .query(trx)
+          .whereIn('id', chosen.map((pick) => pick.billId))
+          .withGraphFetched('entries.item');
+        const byId = new Map(bills.map((bill) => [bill.id, bill]));
+        for (const pick of chosen) {
+          const bill = byId.get(pick.billId);
+          if (!bill) throw new BadRequestException('One of the GRNs was not found.');
+          const label = bill.referenceNo || bill.billNumber || `#${bill.id}`;
+          if (!bill.openedAt) {
+            throw new BadRequestException(`GRN ${label} is not opened yet.`);
+          }
+          const hasStock = (bill.entries || []).some((entry: any) => entry.item?.type === 'inventory');
+          if (!hasStock) {
+            throw new BadRequestException(`GRN ${label} has no stock items.`);
+          }
+        }
+      }
+      const billIds = rows.map((pick) => pick.billId);
+      if (billIds.length) await this.pickModel().query(trx).delete().whereIn('billId', billIds);
+      if (chosen.length) {
+        await this.pickModel()
+          .query(trx)
+          .insert(chosen.map((pick) => ({ billId: pick.billId, areaId: pick.areaId })) as any);
+      }
+      return { ok: true };
+    });
   }
 
   public async saveTemplate(kind: string, file?: { originalname?: string; buffer?: Buffer }) {
@@ -247,17 +314,29 @@ export class RdSettingsService {
     if (!file?.buffer?.length) {
       throw new BadRequestException('Choose an Excel file.');
     }
-    const workbook = await workbookFromBuffer(file.buffer);
+    const invalid = () => new BadRequestException('Choose a valid Excel (.xlsx) file.');
+    if (!isZipSignature(file.buffer)) throw invalid();
+    let workbook: ExcelJS.Workbook;
+    try {
+      readZip(file.buffer);
+      workbook = await workbookFromBuffer(file.buffer);
+    } catch {
+      throw invalid();
+    }
     if (kind === 'outlet') parseOutletTemplate(workbook);
     else parseBreakdownTemplate(workbook);
+
     const content = file.buffer.toString('base64');
-    await this.templateModel().query().delete().where('kind', kind);
-    await this.templateModel().query().insert({
-      kind,
-      filename: file.originalname || SHIPPED[kind],
-      content,
+    const filename = String(file.originalname || SHIPPED[kind]).slice(0, 255);
+    return this.uow.withTransaction(async (trx: Knex.Transaction) => {
+      const existing = await this.templateModel().query(trx).findOne({ kind });
+      if (existing) {
+        await this.templateModel().query(trx).patch({ filename, content }).where('kind', kind);
+      } else {
+        await this.templateModel().query(trx).insert({ kind, filename, content });
+      }
+      return { ok: true };
     });
-    return { ok: true };
   }
 
   public async resetTemplate(kind: string) {

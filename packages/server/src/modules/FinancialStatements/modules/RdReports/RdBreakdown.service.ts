@@ -5,6 +5,7 @@ import { BillVatRecord } from '@/modules/GrnVat/models/BillVatRecord.model';
 import { SETTINGS_PROVIDER } from '@/modules/Settings/Settings.types';
 import { SettingsStore } from '@/modules/Settings/SettingsStore';
 import { computeItemPriceLotUnitCosts } from '@/modules/ItemPriceLots/ComputeItemPriceLotCost';
+import { getDefaultVatRatePercent } from '@/utils/default-vat-rate';
 import { RdSettingsService } from './RdSettings.service';
 import { RdSalesService } from './RdSales.service';
 import {
@@ -23,8 +24,6 @@ import {
   workbookFromBuffer,
   writeTemplateCell,
 } from './RdTemplate';
-
-const DEFAULT_VAT_RATE_PERCENT_FALLBACK = 18;
 
 @Injectable()
 export class RdBreakdownService {
@@ -62,7 +61,7 @@ export class RdBreakdownService {
       throw new BadRequestException(built.blockers.join(' '));
     }
     const bytes = await this.settings.bytes('breakdown');
-    const workbook = await workbookFromBuffer(Buffer.from(bytes));
+    const workbook = await workbookFromBuffer(bytes);
     const sheet = workbook.getWorksheet('TOT') || workbook.worksheets[0];
     built.blocks.forEach((block) => {
       RD_BUCKETS.forEach((bucket) => {
@@ -105,13 +104,7 @@ export class RdBreakdownService {
   }
 
   private async defaultVatRate(): Promise<number> {
-    const store = await this.settingsStore();
-    const value = store.get(
-      { group: 'astrans_ops', key: 'default_vat_rate_percent' },
-      DEFAULT_VAT_RATE_PERCENT_FALLBACK,
-    );
-    const parsed = Number(value);
-    return Number.isFinite(parsed) ? parsed : DEFAULT_VAT_RATE_PERCENT_FALLBACK;
+    return getDefaultVatRatePercent(this.settingsStore);
   }
 
   private async build(month: string) {
@@ -214,6 +207,11 @@ export class RdBreakdownService {
         let stockTotal = 0;
         if (areaId && inSelectedMonth) {
           ensure(areaId);
+          if (vatByBill.get(bill.id) == null) {
+            warnings.push(
+              `GRN ${bill.referenceNo || bill.billNumber || `#${bill.id}`} has no saved VAT record, so the default VAT rate of ${vatRateDefault}% was used for it.`,
+            );
+          }
           inventory.forEach((entry: any, index: number) => {
             const item = entry.item;
             const qty = Number(entry.quantity) || 0;
@@ -224,9 +222,9 @@ export class RdBreakdownService {
               null;
             const lineValue = qty * (costs[index]?.unitCostNet || 0);
             stockTotal += lineValue;
-            if (pack == null || !Number.isFinite(pack)) {
+            if (pack == null || !Number.isFinite(pack) || pack <= 0) {
               blockers.push(
-                `${item?.name || 'An item'} on ${bill.referenceNo || bill.billNumber} has no pack size in litres.`,
+                `${item?.name || 'An item'} on ${bill.referenceNo || bill.billNumber} has no pack size in litres (it must be more than 0).`,
               );
               return;
             }
@@ -298,8 +296,13 @@ export class RdBreakdownService {
         secondaryValue.set(cell.areaId, emptyBuckets());
       }
       const pack = templateRow?.packSize;
-      const litres =
-        pack == null ? 0 : cell.qty * pack;
+      const packValid = pack != null && Number.isFinite(pack) && pack > 0;
+      if (!packValid) {
+        warnings.push(
+          `${match.name} is on a template row with no pack size, so its litres are counted as 0 in secondary sales.`,
+        );
+      }
+      const litres = packValid ? cell.qty * pack : 0;
       secondaryLitres.get(cell.areaId)[bucket] += litres;
       secondaryValue.get(cell.areaId)[bucket] += cell.value;
     });

@@ -8,8 +8,7 @@ import { VendorCreditAppliedBill } from '@/modules/VendorCreditsApplyBills/model
 import { computeVendorCreditVat } from './ComputeVendorCreditVat';
 import { VendorCredit } from './models/VendorCredit';
 import { VendorCreditVatRecord } from './models/VendorCreditVatRecord.model';
-
-const DEFAULT_VAT_RATE_PERCENT_FALLBACK = 18;
+import { getDefaultVatRatePercent as readDefaultVatRate } from '@/utils/default-vat-rate';
 
 @Injectable()
 export class RecordVendorCreditVatService {
@@ -32,13 +31,7 @@ export class RecordVendorCreditVatService {
   ) {}
 
   private async getDefaultVatRatePercent(): Promise<number> {
-    const settings = await this.settingsStore();
-    const value = settings.get(
-      { group: 'astrans_ops', key: 'default_vat_rate_percent' },
-      DEFAULT_VAT_RATE_PERCENT_FALLBACK,
-    );
-    const parsed = Number(value);
-    return Number.isFinite(parsed) ? parsed : DEFAULT_VAT_RATE_PERCENT_FALLBACK;
+    return readDefaultVatRate(this.settingsStore);
   }
 
   /**

@@ -13,7 +13,6 @@ import {
 
 export interface OutletSlot {
   qtyCol: number;
-  volumeCol: number;
   valueCol: number;
 }
 
@@ -28,11 +27,6 @@ export interface OutletItemRow {
 
 export interface OutletTemplate {
   headerRow: number;
-  labelRow: number;
-  partCol: number;
-  typeCol: number | null;
-  descriptionCol: number;
-  packCol: number;
   salesPersonCell: { row: number; col: number } | null;
   distributorCell: { row: number; col: number } | null;
   areaCell: { row: number; col: number } | null;
@@ -115,7 +109,6 @@ export function parseOutletTemplate(workbook: ExcelJS.Workbook): OutletTemplate 
       if (volume === 'volume' && value === 'value') {
         found.push({
           qtyCol: col,
-          volumeCol: col + 1,
           valueCol: col + 2,
         });
       }
@@ -180,11 +173,6 @@ export function parseOutletTemplate(workbook: ExcelJS.Workbook): OutletTemplate 
 
   return {
     headerRow,
-    labelRow,
-    partCol: part.col,
-    typeCol,
-    descriptionCol: description.col,
-    packCol: pack.col,
     salesPersonCell: labelCell(/sales person/i),
     distributorCell: labelCell(/distributor/i),
     areaCell: labelCell(/areas?/i),
@@ -230,18 +218,11 @@ function findLabelRow(
   label: string,
 ): number | null {
   const wanted = normalizeKey(label);
+  const accepts = (text: string) =>
+    text === wanted || (wanted === 'litres' && text === 'liters');
   for (let row = start; row <= end; row += 1) {
     for (let col = 1; col <= Math.min(sheet.columnCount, 6); col += 1) {
-      const text = normalizeKey(sheetText(sheet, row, col));
-      if (text === wanted || text === 'liters' || (wanted === 'litres' && text === 'liters')) {
-        if (wanted === 'litres' || wanted === 'value') {
-          if (text === wanted || (wanted === 'litres' && (text === 'litres' || text === 'liters'))) {
-            return row;
-          }
-        } else if (text === wanted) {
-          return row;
-        }
-      }
+      if (accepts(normalizeKey(sheetText(sheet, row, col)))) return row;
     }
   }
   return null;
@@ -363,13 +344,34 @@ export async function workbookFromBuffer(content: Buffer): Promise<ExcelJS.Workb
   return workbook;
 }
 
-function replaceSelfClosing(xml: string, tag: string, sourceXml: string): string {
+const AFTER_PAGE_SETUP = [
+  'headerFooter', 'rowBreaks', 'colBreaks', 'customProperties', 'cellWatches',
+  'ignoredErrors', 'smartTags', 'drawing', 'legacyDrawing', 'legacyDrawingHF',
+  'drawingHF', 'picture', 'oleObjects', 'controls', 'webPublishItems', 'tableParts', 'extLst',
+];
+const AFTER_PAGE_MARGINS = ['pageSetup', ...AFTER_PAGE_SETUP];
+
+function insertBeforeFirst(xml: string, tags: string[], fragment: string): string {
+  const found = new RegExp(`<(?:${tags.join('|')})\\b`).exec(xml);
+  if (found) return xml.slice(0, found.index) + fragment + xml.slice(found.index);
+  return xml.replace('</worksheet>', () => `${fragment}</worksheet>`);
+}
+
+function replaceSelfClosing(
+  xml: string,
+  tag: 'pageMargins' | 'pageSetup',
+  sourceXml: string,
+): string {
   const match = sourceXml.match(new RegExp(`<${tag}\\b[^>]*/>`));
   if (!match) return xml;
-  if (new RegExp(`<${tag}\\b`).test(xml)) {
-    return xml.replace(new RegExp(`<${tag}\\b[^>]*/>`), match[0]);
-  }
-  return xml.replace('</worksheet>', `${match[0]}</worksheet>`);
+  const fragment = match[0].replace(/\s+r:id="[^"]*"/, '');
+  const existing = new RegExp(`<${tag}\\b[^>]*/>`);
+  if (existing.test(xml)) return xml.replace(existing, () => fragment);
+  return insertBeforeFirst(
+    xml,
+    tag === 'pageMargins' ? AFTER_PAGE_MARGINS : AFTER_PAGE_SETUP,
+    fragment,
+  );
 }
 
 function mergeContentTypes(source: string, filled: string, copied: string[]): string {
@@ -401,8 +403,8 @@ export function preserveTemplatePrint(source: Buffer, filled: Buffer): Buffer {
     if (name.endsWith('.xml') && name.startsWith('xl/worksheets/sheet') && output.has(name)) {
       let xml = output.get(name).toString('utf8');
       const sourceXml = data.toString('utf8');
-      xml = replaceSelfClosing(xml, 'pageSetup', sourceXml);
       xml = replaceSelfClosing(xml, 'pageMargins', sourceXml);
+      xml = replaceSelfClosing(xml, 'pageSetup', sourceXml);
       output.set(name, Buffer.from(xml));
       return;
     }

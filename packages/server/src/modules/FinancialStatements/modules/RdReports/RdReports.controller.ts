@@ -36,6 +36,7 @@ import {
   SaveGrnPicksDto,
   SaveItemMapsDto,
 } from './RdReports.dto';
+import { parseAreaId } from './RdReports.util';
 
 @Controller('reports')
 @ApiTags('Reports')
@@ -82,7 +83,7 @@ export class RdReportsController {
     @Res({ passthrough: true }) res: Response,
     @Headers('accept') acceptHeader: string,
   ) {
-    const areaId = this.areaId(query.areaId);
+    const areaId = parseAreaId(query.areaId);
     if (this.wantsFile(acceptHeader, query.format)) {
       const file = await this.sales.download(query.month, areaId);
       this.sendFile(res, file.buffer, file.filename, file.mime);
@@ -133,7 +134,9 @@ export class RdReportsController {
 
   @Post('rd-reports/template')
   @RequirePermission(PreferencesAction.Mutate, AbilitySubject.Preferences)
-  @UseInterceptors(FileInterceptor('file'))
+  @UseInterceptors(
+    FileInterceptor('file', { limits: { fileSize: 5 * 1024 * 1024, files: 1 } }),
+  )
   uploadTemplate(
     @Query('kind') kind: string,
     @UploadedFile() file: { originalname?: string; buffer?: Buffer },
@@ -145,12 +148,6 @@ export class RdReportsController {
   @RequirePermission(PreferencesAction.Mutate, AbilitySubject.Preferences)
   resetTemplate(@Param('kind') kind: string) {
     return this.settings.resetTemplate(kind);
-  }
-
-  private areaId(value?: string): number | undefined {
-    if (!value || value === 'all') return undefined;
-    const parsed = Number(value);
-    return Number.isFinite(parsed) ? parsed : undefined;
   }
 
   private wantsFile(acceptHeader: string | undefined, format?: string) {

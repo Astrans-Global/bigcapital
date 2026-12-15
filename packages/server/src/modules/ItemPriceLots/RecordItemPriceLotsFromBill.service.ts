@@ -8,9 +8,7 @@ import { TenantModelProxy } from '@/modules/System/models/TenantBaseModel';
 import { SETTINGS_PROVIDER } from '../Settings/Settings.types';
 import { SettingsStore } from '../Settings/SettingsStore';
 import { computeItemPriceLotUnitCosts } from './ComputeItemPriceLotCost';
-
-// See docs/ops/PHASE1.md: "Settings: VAT % (default 18)".
-const DEFAULT_VAT_RATE_PERCENT_FALLBACK = 18;
+import { getDefaultVatRatePercent as readDefaultVatRate } from '@/utils/default-vat-rate';
 
 @Injectable()
 export class RecordItemPriceLotsFromBillService {
@@ -36,16 +34,7 @@ export class RecordItemPriceLotsFromBillService {
    * Reads the org-configured default VAT %, falling back to 18.
    */
   private async getDefaultVatRatePercent(): Promise<number> {
-    const settings = await this.settingsStore();
-
-    // Stored value may come back as a string (settings are persisted as
-    // text columns), so coerce rather than relying on typeof === 'number'.
-    const value = settings.get(
-      { group: 'astrans_ops', key: 'default_vat_rate_percent' },
-      DEFAULT_VAT_RATE_PERCENT_FALLBACK,
-    );
-    const parsed = Number(value);
-    return Number.isFinite(parsed) ? parsed : DEFAULT_VAT_RATE_PERCENT_FALLBACK;
+    return readDefaultVatRate(this.settingsStore);
   }
 
   /**

@@ -8,6 +8,7 @@ import { TenantModelProxy } from '@/modules/System/models/TenantBaseModel';
 import { SETTINGS_PROVIDER } from '@/modules/Settings/Settings.types';
 import { SettingsStore } from '@/modules/Settings/SettingsStore';
 import { computeVendorCreditVat } from '../ComputeVendorCreditVat';
+import { getDefaultVatRatePercent } from '@/utils/default-vat-rate';
 
 @Injectable()
 export class VendorCreditGLEntries {
@@ -53,14 +54,7 @@ export class VendorCreditGLEntries {
     const taxPayableAccount =
       await this.accountRepository.findOrCreateTaxPayable({}, trx);
 
-    const settings = await this.settingsStore();
-    const configuredRate = Number(
-      settings.get(
-        { group: 'astrans_ops', key: 'default_vat_rate_percent' },
-        18,
-      ),
-    );
-    const vatRate = Number.isFinite(configuredRate) ? configuredRate : 18;
+    const vatRate = await getDefaultVatRatePercent(this.settingsStore);
     const vat = computeVendorCreditVat(vendorCredit, vatRate);
 
     const vendorCreditLedger = new VendorCreditGL(vendorCredit)
