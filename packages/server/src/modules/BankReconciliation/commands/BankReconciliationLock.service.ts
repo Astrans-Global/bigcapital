@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { Knex } from 'knex';
+import * as moment from 'moment';
 import { Account } from '@/modules/Accounts/models/Account.model';
 import { AccountTransaction } from '@/modules/Accounts/models/AccountTransaction.model';
 import { PaymentReceived } from '@/modules/PaymentReceived/models/PaymentReceived';
@@ -12,6 +13,7 @@ import { BankReconciliationSealsService } from './BankReconciliationSeals.servic
 import {
   BANK_REC_ERRORS,
   BANK_REC_LOCK_MESSAGE,
+  CHEQUE_REALIZE_PERIOD_LOCK_MESSAGE,
   INVOICE_LOCK_MESSAGE,
 } from '../constants';
 
@@ -96,5 +98,49 @@ export class BankReconciliationLockService {
 
   async assertChequeUnlocked(chequeId: number, trx?: Knex.Transaction) {
     await this.assertReferenceUnlocked(PD_CHEQUE_TX.REALIZE, chequeId, trx);
+  }
+
+  /**
+   * Blocks undo when any realize journal line sits on a date inside a CLOSED
+   * Rec for that line's account, even if the line was never ticked.
+   */
+  async assertChequeRealizePeriodOpen(
+    chequeId: number,
+    trx?: Knex.Transaction,
+  ) {
+    const txs = await this.accountTransactionModel()
+      .query(trx)
+      .where('reference_type', PD_CHEQUE_TX.REALIZE)
+      .where('reference_id', chequeId)
+      .select('account_id', 'date');
+    const seen = new Set<string>();
+    for (const tx of txs) {
+      const date = moment(tx.date as any).format('YYYY-MM-DD');
+      const key = `${tx.accountId}|${date}`;
+      if (seen.has(key)) {
+        continue;
+      }
+      seen.add(key);
+      try {
+        await this.query.assertNoOverlappingClosed(
+          Number(tx.accountId),
+          date,
+          date,
+          undefined,
+          trx,
+        );
+      } catch (error) {
+        if (
+          error instanceof ServiceError &&
+          error.errorType === BANK_REC_ERRORS.OVERLAPPING_CLOSED_RANGE
+        ) {
+          throw new ServiceError(
+            BANK_REC_ERRORS.DOCUMENT_LOCKED_BY_BANK_REC,
+            CHEQUE_REALIZE_PERIOD_LOCK_MESSAGE,
+          );
+        }
+        throw error;
+      }
+    }
   }
 }

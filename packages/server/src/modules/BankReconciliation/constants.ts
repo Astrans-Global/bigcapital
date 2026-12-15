@@ -26,3 +26,6 @@ export const BANK_REC_LOCK_MESSAGE =
 
 export const INVOICE_LOCK_MESSAGE =
   'This invoice is sealed — it is fully paid and every clearing payment is on a closed bank Rec. Reopen the last Rec for that bank first.';
+
+export const CHEQUE_REALIZE_PERIOD_LOCK_MESSAGE =
+  'This cheque was realized on a date inside a closed bank reconciliation period. Reopen the last Rec for that bank first.';

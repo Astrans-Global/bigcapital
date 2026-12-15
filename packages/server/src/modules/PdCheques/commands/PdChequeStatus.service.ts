@@ -88,11 +88,12 @@ export class PdChequeStatusService {
    * bank reconciliation that contains the realize line blocks this.
    */
   public async markRealizedByMistake(chequeId: number) {
-    await this.bankRecLock.assertChequeUnlocked(chequeId);
-    const cheque = await this.requireCheque(chequeId);
-    this.assertStatus(cheque.status, [PD_CHEQUE_STATUS.REALIZED]);
-
     return this.uow.withTransaction(async (trx: Knex.Transaction) => {
+      // Row lock: a second undo waits here, then sees status 'returned'.
+      const cheque = await this.requireCheque(chequeId, trx, true);
+      this.assertStatus(cheque.status, [PD_CHEQUE_STATUS.REALIZED]);
+      await this.bankRecLock.assertChequeUnlocked(chequeId, trx);
+      await this.bankRecLock.assertChequeRealizePeriodOpen(chequeId, trx);
       await this.dropDraftRealizeLines(chequeId, trx);
       await this.gl.revertRealizeEntries(chequeId, trx);
       await this.invoiceSync.saveChangeInvoicePaymentAmount(
@@ -136,11 +137,19 @@ export class PdChequeStatusService {
     });
   }
 
-  private async requireCheque(chequeId: number) {
-    const cheque = await this.pdChequeModel()
-      .query()
+  private async requireCheque(
+    chequeId: number,
+    trx?: Knex.Transaction,
+    lock = false,
+  ) {
+    const query = this.pdChequeModel()
+      .query(trx)
       .findById(chequeId)
       .withGraphFetched('entries');
+    if (lock) {
+      query.forUpdate();
+    }
+    const cheque = await query;
     if (!cheque) {
       throw new ServiceError(ERRORS.PD_CHEQUE_NOT_FOUND, 'Cheque not found.');
     }

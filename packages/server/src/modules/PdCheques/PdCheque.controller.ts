@@ -11,6 +11,7 @@ import {
   Put,
   Query,
   Res,
+  UseGuards,
 } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ApiCommonHeaders } from '@/common/decorators/ApiCommonHeaders';
@@ -22,6 +23,11 @@ import {
   GetPdChequesQueryDto,
   PdChequeBankActionDto,
 } from './dtos/PdCheque.dto';
+import { RequirePermission } from '@/modules/Roles/RequirePermission.decorator';
+import { PermissionGuard } from '@/modules/Roles/Permission.guard';
+import { AuthorizationGuard } from '@/modules/Roles/Authorization.guard';
+import { AbilitySubject } from '@/modules/Roles/Roles.types';
+import { PaymentReceiveAction } from '@/modules/PaymentReceived/types/PaymentReceived.types';
 
 @Controller('pd-cheques')
 @ApiTags('PD Cheques')
@@ -107,6 +113,8 @@ export class PdChequeController {
   }
 
   @Post(':id/undo-realize')
+  @UseGuards(AuthorizationGuard, PermissionGuard)
+  @RequirePermission(PaymentReceiveAction.Delete, AbilitySubject.PaymentReceive)
   @ApiOperation({
     summary:
       'Undo a cheque marked realized by mistake, then mark it returned.',

@@ -455,12 +455,16 @@ function ChequesInHandListInner({ openDialog }) {
                 intent: Intent.SUCCESS,
               });
             })
-            .catch(() => {
-              AppToaster.show({
-                message:
-                  'This cheque could not be corrected. If it sits in a closed bank reconciliation, reopen that reconciliation first.',
-                intent: Intent.DANGER,
-              });
+            .catch((error) => {
+              if (error?.response?.status === 403) {
+                return;
+              }
+              const errors = error?.response?.data?.errors;
+              const message =
+                (Array.isArray(errors) && errors[0]?.message) ||
+                error?.response?.data?.message ||
+                'This cheque could not be corrected.';
+              AppToaster.show({ message, intent: Intent.DANGER });
             })
             .finally(() => setUndoTarget(null));
         }}
