@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import moment from 'moment';
 import { Button, Classes, FormGroup, HTMLSelect, Intent } from '@blueprintjs/core';
 import { AppToaster, DashboardPageContent } from '@/components';
@@ -13,12 +13,15 @@ import {
 } from '@/hooks/query/rd-reports';
 import {
   FilterBar,
+  MONTH_PATTERN,
+  MonthField,
   Note,
   Stack,
   TableWrap,
   TemplateButtons,
   Warn,
   money,
+  setEdit,
 } from './rdReportUi';
 
 export function RdBreakdown() {
@@ -31,29 +34,13 @@ export function RdBreakdown() {
   const saveAreas = useRdSave('reports/rd-sales/area-settings');
   const upload = useRdTemplateUpload();
   const reset = useRdTemplateReset();
-  const [picks, setPicks] = useState<Record<number, string>>({});
-  const [buckets, setBuckets] = useState<Record<number, string>>({});
-  const [titles, setTitles] = useState<Record<number, string>>({});
+  const [pickEdits, setPickEdits] = useState<Record<number, string>>({});
+  const [bucketEdits, setBucketEdits] = useState<Record<number, string>>({});
+  const [titleEdits, setTitleEdits] = useState<Record<number, string>>({});
+  const serverPick = (grn: any) => (grn.areaId ? String(grn.areaId) : '');
+  const inputsChanged = month !== applied;
 
   const data = report.data;
-
-  useEffect(() => {
-    const nextPicks: Record<number, string> = {};
-    (data?.grns || []).forEach((grn: { billId: number; areaId: number | null }) => {
-      nextPicks[grn.billId] = grn.areaId ? String(grn.areaId) : '';
-    });
-    setPicks(nextPicks);
-    const nextBuckets: Record<number, string> = {};
-    (data?.subcategories || []).forEach((row: { id: number; savedBucket: string }) => {
-      nextBuckets[row.id] = row.savedBucket || '';
-    });
-    setBuckets(nextBuckets);
-    const nextTitles: Record<number, string> = {};
-    (data?.areas || []).forEach((area: { id: number; blockTitle: string }) => {
-      nextTitles[area.id] = area.blockTitle || '';
-    });
-    setTitles(nextTitles);
-  }, [data]);
 
   return (
     <FinancialReportPage name="rd-sales-breakdown">
@@ -61,18 +48,19 @@ export function RdBreakdown() {
         <Stack>
           <FilterBar>
             <FormGroup label="Month">
-              <input
-                type="month"
-                value={month}
-                onChange={(event) => setMonth(event.target.value)}
-              />
+              <MonthField value={month} onChange={setMonth} />
             </FormGroup>
-            <Button intent={Intent.PRIMARY} onClick={() => setApplied(month)}>
+            <Button
+              intent={Intent.PRIMARY}
+              disabled={!MONTH_PATTERN.test(month)}
+              onClick={() => setApplied(month)}
+            >
               Show
             </Button>
             <Button
               className={Classes.MINIMAL}
               icon="download"
+              disabled={inputsChanged}
               loading={download.isPending}
               onClick={() =>
                 download.mutate(
@@ -86,7 +74,13 @@ export function RdBreakdown() {
             >
               Download
             </Button>
+            {inputsChanged ? <Note>Press Show first.</Note> : null}
           </FilterBar>
+          {report.isPending ? (
+            <Note>Loading...</Note>
+          ) : report.isPlaceholderData ? (
+            <Note>Loading the new selection...</Note>
+          ) : null}
           <Note>
             Tick the GRNs that belong in each area. A GRN can be in one area only.
             Primary value includes VAT, the same way item costs are stored. Secondary
@@ -141,13 +135,11 @@ export function RdBreakdown() {
                       <td className="num">{money(grn.stockTotal)}</td>
                       <td>
                         <HTMLSelect
-                          value={picks[grn.billId] || ''}
-                          onChange={(event) =>
-                            setPicks((current) => ({
-                              ...current,
-                              [grn.billId]: event.currentTarget.value,
-                            }))
-                          }
+                          value={pickEdits[grn.billId] ?? serverPick(grn)}
+                          onChange={(event) => {
+                            const v = event.currentTarget.value;
+                            setPickEdits((c) => setEdit(c, grn.billId, v, serverPick(grn)));
+                          }}
                         >
                           <option value="">Not included</option>
                           {(data?.areas || []).map((area: { id: number; name: string }) => (
@@ -166,17 +158,20 @@ export function RdBreakdown() {
             <Button
               style={{ marginTop: 8 }}
               loading={savePicks.isPending}
+              disabled={!Object.keys(pickEdits).length || report.isPlaceholderData}
               onClick={() =>
                 savePicks.mutate(
                   {
-                    picks: (data?.grns || []).map((grn: { billId: number }) => ({
-                      billId: grn.billId,
-                      areaId: picks[grn.billId] ? Number(picks[grn.billId]) : null,
+                    picks: Object.entries(pickEdits).map(([billId, v]) => ({
+                      billId: Number(billId),
+                      areaId: v ? Number(v) : null,
                     })),
                   },
                   {
-                    onSuccess: () =>
-                      AppToaster.show({ message: 'GRN selection saved.', intent: Intent.SUCCESS }),
+                    onSuccess: () => {
+                      setPickEdits({});
+                      AppToaster.show({ message: 'GRN selection saved.', intent: Intent.SUCCESS });
+                    },
                     onError: (error) =>
                       AppToaster.show({ message: rdErrorText(error), intent: Intent.DANGER }),
                   },
@@ -199,14 +194,14 @@ export function RdBreakdown() {
                       <td>{area.name}</td>
                       <td>
                         <input
-                          value={titles[area.id] || ''}
+                          value={titleEdits[area.id] ?? (area as any).blockTitle ?? ''}
                           placeholder={area.name}
-                          onChange={(event) =>
-                            setTitles((current) => ({
-                              ...current,
-                              [area.id]: event.target.value,
-                            }))
-                          }
+                          onChange={(event) => {
+                            const v = event.target.value;
+                            setTitleEdits((c) =>
+                              setEdit(c, area.id, v, (area as any).blockTitle || ''),
+                            );
+                          }}
                         />
                       </td>
                     </tr>
@@ -217,19 +212,24 @@ export function RdBreakdown() {
             <Button
               style={{ marginTop: 8 }}
               loading={saveAreas.isPending}
+              disabled={!Object.keys(titleEdits).length || report.isPlaceholderData}
               onClick={() =>
                 saveAreas.mutate(
                   {
-                    areas: (data?.areas || []).map((area: any) => ({
-                      areaId: area.id,
-                      salesPersonName: area.salesPersonName,
-                      distributorName: area.distributorName,
-                      blockTitle: titles[area.id] || '',
-                    })),
+                    areas: (data?.areas || [])
+                      .filter((area: any) => area.id in titleEdits)
+                      .map((area: any) => ({
+                        areaId: area.id,
+                        salesPersonName: area.salesPersonName,
+                        distributorName: area.distributorName,
+                        blockTitle: titleEdits[area.id] || '',
+                      })),
                   },
                   {
-                    onSuccess: () =>
-                      AppToaster.show({ message: 'Area titles saved.', intent: Intent.SUCCESS }),
+                    onSuccess: () => {
+                      setTitleEdits({});
+                      AppToaster.show({ message: 'Area titles saved.', intent: Intent.SUCCESS });
+                    },
                     onError: (error) =>
                       AppToaster.show({ message: rdErrorText(error), intent: Intent.DANGER }),
                   },
@@ -250,16 +250,20 @@ export function RdBreakdown() {
                   {(data?.subcategories || []).map((row: { id: number; name: string; bucket: string }) => (
                     <tr key={row.id}>
                       <td>{row.name}</td>
-                      <td>{row.bucket && !buckets[row.id] ? `Matches ${row.bucket}` : ''}</td>
+                      <td>
+                        {row.bucket && !(bucketEdits[row.id] ?? (row as any).savedBucket)
+                          ? `Matches ${row.bucket}`
+                          : ''}
+                      </td>
                       <td>
                         <HTMLSelect
-                          value={buckets[row.id] || ''}
-                          onChange={(event) =>
-                            setBuckets((current) => ({
-                              ...current,
-                              [row.id]: event.currentTarget.value,
-                            }))
-                          }
+                          value={bucketEdits[row.id] ?? (row as any).savedBucket ?? ''}
+                          onChange={(event) => {
+                            const v = event.currentTarget.value;
+                            setBucketEdits((c) =>
+                              setEdit(c, row.id, v, (row as any).savedBucket || ''),
+                            );
+                          }}
                         >
                           <option value="">Use the name</option>
                           {(data?.buckets || []).map((bucket: string) => (
@@ -277,17 +281,20 @@ export function RdBreakdown() {
             <Button
               style={{ marginTop: 8 }}
               loading={saveBuckets.isPending}
+              disabled={!Object.keys(bucketEdits).length || report.isPlaceholderData}
               onClick={() =>
                 saveBuckets.mutate(
                   {
-                    rows: (data?.subcategories || []).map((row: { id: number }) => ({
-                      subcategoryId: row.id,
-                      bucket: buckets[row.id] || '',
+                    rows: Object.entries(bucketEdits).map(([id, v]) => ({
+                      subcategoryId: Number(id),
+                      bucket: v,
                     })),
                   },
                   {
-                    onSuccess: () =>
-                      AppToaster.show({ message: 'Product groups saved.', intent: Intent.SUCCESS }),
+                    onSuccess: () => {
+                      setBucketEdits({});
+                      AppToaster.show({ message: 'Product groups saved.', intent: Intent.SUCCESS });
+                    },
                     onError: (error) =>
                       AppToaster.show({ message: rdErrorText(error), intent: Intent.DANGER }),
                   },

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import moment from 'moment';
 import { Button, Classes, FormGroup, Intent } from '@blueprintjs/core';
 import { AppToaster, DashboardPageContent } from '@/components';
@@ -9,7 +9,17 @@ import {
   useRdReport,
   useRdSave,
 } from '@/hooks/query/rd-reports';
-import { FilterBar, Note, Stack, TableWrap, Warn, money } from './rdReportUi';
+import {
+  FilterBar,
+  MONTH_PATTERN,
+  MonthField,
+  Note,
+  Stack,
+  TableWrap,
+  Warn,
+  money,
+  setEdit,
+} from './rdReportUi';
 
 export function RdCollection() {
   const [month, setMonth] = useState(moment().format('YYYY-MM'));
@@ -17,15 +27,8 @@ export function RdCollection() {
   const report = useRdReport('reports/rd-collection', { month: applied });
   const download = useRdDownload('reports/rd-collection');
   const save = useRdSave('reports/rd-collection/bank-labels');
-  const [labels, setLabels] = useState<Record<number, string>>({});
-
-  useEffect(() => {
-    const next: Record<number, string> = {};
-    (report.data?.banks || []).forEach((bank: { id: number; shortName: string }) => {
-      next[bank.id] = bank.shortName || '';
-    });
-    setLabels(next);
-  }, [report.data]);
+  const [labelEdits, setLabelEdits] = useState<Record<number, string>>({});
+  const inputsChanged = month !== applied;
 
   const data = report.data;
 
@@ -35,18 +38,19 @@ export function RdCollection() {
         <Stack>
           <FilterBar>
             <FormGroup label="Month" inline>
-              <input
-                type="month"
-                value={month}
-                onChange={(event) => setMonth(event.target.value)}
-              />
+              <MonthField value={month} onChange={setMonth} />
             </FormGroup>
-            <Button intent={Intent.PRIMARY} onClick={() => setApplied(month)}>
+            <Button
+              intent={Intent.PRIMARY}
+              disabled={!MONTH_PATTERN.test(month)}
+              onClick={() => setApplied(month)}
+            >
               Show
             </Button>
             <Button
               className={Classes.MINIMAL}
               icon="download"
+              disabled={inputsChanged}
               loading={download.isPending}
               onClick={() =>
                 download.mutate(
@@ -60,7 +64,13 @@ export function RdCollection() {
             >
               Download Excel
             </Button>
+            {inputsChanged ? <Note>Press Show first.</Note> : null}
           </FilterBar>
+          {report.isPending ? (
+            <Note>Loading...</Note>
+          ) : report.isPlaceholderData ? (
+            <Note>Loading the new selection...</Note>
+          ) : null}
           {report.isError ? <Warn>{rdErrorText(report.error)}</Warn> : null}
           {data ? (
             <>
@@ -135,13 +145,13 @@ export function RdCollection() {
                           <td>{bank.name}</td>
                           <td>
                             <input
-                              value={labels[bank.id] || ''}
-                              onChange={(event) =>
-                                setLabels((current) => ({
-                                  ...current,
-                                  [bank.id]: event.target.value,
-                                }))
-                              }
+                              value={labelEdits[bank.id] ?? (bank as any).shortName ?? ''}
+                              onChange={(event) => {
+                                const v = event.target.value;
+                                setLabelEdits((c) =>
+                                  setEdit(c, bank.id, v, (bank as any).shortName || ''),
+                                );
+                              }}
                             />
                           </td>
                         </tr>
@@ -152,17 +162,20 @@ export function RdCollection() {
                 <Button
                   style={{ marginTop: 8 }}
                   loading={save.isPending}
+                  disabled={!Object.keys(labelEdits).length || report.isPlaceholderData}
                   onClick={() =>
                     save.mutate(
                       {
-                        labels: Object.entries(labels).map(([accountId, shortName]) => ({
+                        labels: Object.entries(labelEdits).map(([accountId, shortName]) => ({
                           accountId: Number(accountId),
                           shortName,
                         })),
                       },
                       {
-                        onSuccess: () =>
-                          AppToaster.show({ message: 'Bank names saved.', intent: Intent.SUCCESS }),
+                        onSuccess: () => {
+                          setLabelEdits({});
+                          AppToaster.show({ message: 'Bank names saved.', intent: Intent.SUCCESS });
+                        },
                         onError: (error) =>
                           AppToaster.show({ message: rdErrorText(error), intent: Intent.DANGER }),
                       },

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import moment from 'moment';
 import { Button, Classes, FormGroup, HTMLSelect, Intent } from '@blueprintjs/core';
 import { AppToaster, DashboardPageContent } from '@/components';
@@ -13,12 +13,16 @@ import {
 } from '@/hooks/query/rd-reports';
 import {
   FilterBar,
+  MONTH_PATTERN,
+  MonthField,
   Note,
+  RD_SKIP_VALUE,
   Stack,
   TableWrap,
   TemplateButtons,
   Warn,
   money,
+  setEdit,
 } from './rdReportUi';
 
 export function RdSales() {
@@ -31,27 +35,24 @@ export function RdSales() {
   const saveAreas = useRdSave('reports/rd-sales/area-settings');
   const upload = useRdTemplateUpload();
   const reset = useRdTemplateReset();
-  const [matches, setMatches] = useState<Record<number, string>>({});
-  const [salesPerson, setSalesPerson] = useState('');
-  const [distributor, setDistributor] = useState('');
+  const [matchEdits, setMatchEdits] = useState<Record<number, string>>({});
+  const [nameEdits, setNameEdits] = useState<
+    Record<string, { salesPerson?: string; distributor?: string }>
+  >({});
 
   const data = report.data;
   const selected = (data?.areas || []).find(
     (area: { id: number }) => String(area.id) === applied.areaId,
   );
-
-  useEffect(() => {
-    const next: Record<number, string> = {};
-    (data?.items || []).forEach((item: { itemId: number; templateRowKey: string; matchSource: string }) => {
-      next[item.itemId] = item.matchSource === 'skipped' ? '' : item.templateRowKey || '';
-    });
-    setMatches(next);
-  }, [data]);
-
-  useEffect(() => {
-    setSalesPerson(selected?.salesPersonName || '');
-    setDistributor(selected?.distributorName || '');
-  }, [selected]);
+  const serverMatch = (item: any) =>
+    item.matchSource === 'saved'
+      ? item.templateRowKey || ''
+      : item.matchSource === 'skipped'
+        ? RD_SKIP_VALUE
+        : '';
+  const salesPerson = nameEdits[applied.areaId]?.salesPerson ?? selected?.salesPersonName ?? '';
+  const distributor = nameEdits[applied.areaId]?.distributor ?? selected?.distributorName ?? '';
+  const inputsChanged = month !== applied.month || areaId !== applied.areaId;
 
   return (
     <FinancialReportPage name="rd-sales">
@@ -59,11 +60,7 @@ export function RdSales() {
         <Stack>
           <FilterBar>
             <FormGroup label="Month">
-              <input
-                type="month"
-                value={month}
-                onChange={(event) => setMonth(event.target.value)}
-              />
+              <MonthField value={month} onChange={setMonth} />
             </FormGroup>
             <FormGroup label="Area">
               <HTMLSelect value={areaId} onChange={(event) => setAreaId(event.currentTarget.value)}>
@@ -77,6 +74,7 @@ export function RdSales() {
             </FormGroup>
             <Button
               intent={Intent.PRIMARY}
+              disabled={!MONTH_PATTERN.test(month)}
               onClick={() => setApplied({ month, areaId })}
             >
               Show
@@ -84,6 +82,7 @@ export function RdSales() {
             <Button
               className={Classes.MINIMAL}
               icon="download"
+              disabled={inputsChanged}
               loading={download.isPending}
               onClick={() =>
                 download.mutate(applied, {
@@ -94,6 +93,7 @@ export function RdSales() {
             >
               Download
             </Button>
+            {inputsChanged ? <Note>Press Show first.</Note> : null}
           </FilterBar>
           <Note>
             Several invoices for one customer go in the same column. Value is the line
@@ -101,7 +101,11 @@ export function RdSales() {
             on the invoice is not taken off. Items left unmatched are left out of the Excel.
             Litres are quantity times the pack size on the template.
           </Note>
-          {report.isFetching && !data ? <Note>Loading…</Note> : null}
+          {report.isPending ? (
+            <Note>Loading...</Note>
+          ) : report.isPlaceholderData ? (
+            <Note>Loading the new selection...</Note>
+          ) : null}
           {report.isError ? <Warn>{rdErrorText(report.error)}</Warn> : null}
           {data?.templateWarning ? <Warn>{data.templateWarning}</Warn> : null}
           {(data?.warnings || []).map((warning: string) => (
@@ -118,13 +122,28 @@ export function RdSales() {
           {selected ? (
             <FilterBar>
               <FormGroup label="Sales person">
-                <input value={salesPerson} onChange={(event) => setSalesPerson(event.target.value)} />
+                <input
+                  value={salesPerson}
+                  onChange={(event) => {
+                    const v = event.target.value;
+                    setNameEdits((c) => ({
+                      ...c,
+                      [applied.areaId]: { ...c[applied.areaId], salesPerson: v },
+                    }));
+                  }}
+                />
               </FormGroup>
               <FormGroup label="Distributor">
                 <input
                   value={distributor}
                   placeholder={data.organizationName}
-                  onChange={(event) => setDistributor(event.target.value)}
+                  onChange={(event) => {
+                    const v = event.target.value;
+                    setNameEdits((c) => ({
+                      ...c,
+                      [applied.areaId]: { ...c[applied.areaId], distributor: v },
+                    }));
+                  }}
                 />
               </FormGroup>
               <Button
@@ -142,8 +161,14 @@ export function RdSales() {
                       ],
                     },
                     {
-                      onSuccess: () =>
-                        AppToaster.show({ message: 'Names saved.', intent: Intent.SUCCESS }),
+                      onSuccess: () => {
+                        setNameEdits((c) => {
+                          const n = { ...c };
+                          delete n[applied.areaId];
+                          return n;
+                        });
+                        AppToaster.show({ message: 'Names saved.', intent: Intent.SUCCESS });
+                      },
                       onError: (error) =>
                         AppToaster.show({ message: rdErrorText(error), intent: Intent.DANGER }),
                     },
@@ -167,6 +192,7 @@ export function RdSales() {
                     <th className="num">Qty</th>
                     <th className="num">Value</th>
                     <th>Template row</th>
+                    <th>Matched to</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -178,22 +204,28 @@ export function RdSales() {
                       <td className="num">{money(item.value)}</td>
                       <td>
                         <HTMLSelect
-                          value={matches[item.itemId] ?? ''}
-                          onChange={(event) =>
-                            setMatches((current) => ({
-                              ...current,
-                              [item.itemId]: event.currentTarget.value,
-                            }))
-                          }
+                          value={matchEdits[item.itemId] ?? serverMatch(item)}
+                          onChange={(event) => {
+                            const value = event.currentTarget.value;
+                            setMatchEdits((current) =>
+                              setEdit(current, item.itemId, value, serverMatch(item)),
+                            );
+                          }}
                         >
-                          <option value="">Leave out</option>
+                          <option value="">Automatic (by code or name)</option>
+                          <option value={RD_SKIP_VALUE}>Skip this item</option>
                           {(data?.templateRows || []).map((row: any) => (
                             <option key={row.key} value={row.key}>
-                              {row.partNo ? `${row.partNo} — ` : ''}
+                              {row.partNo ? `${row.partNo} - ` : ''}
                               {row.description}
                             </option>
                           ))}
                         </HTMLSelect>
+                      </td>
+                      <td>
+                        {item.matchSource === 'skipped'
+                          ? 'Skipped'
+                          : item.templateLabel || 'Not on the template'}
                       </td>
                     </tr>
                   ))}
@@ -203,18 +235,21 @@ export function RdSales() {
             <Button
               style={{ marginTop: 8 }}
               loading={saveMaps.isPending}
+              disabled={!Object.keys(matchEdits).length || report.isPlaceholderData}
               onClick={() =>
                 saveMaps.mutate(
                   {
-                    maps: (data?.items || []).map((item: { itemId: number }) => ({
-                      itemId: item.itemId,
-                      templateRowKey: matches[item.itemId] || null,
-                      skipped: !matches[item.itemId],
+                    maps: Object.entries(matchEdits).map(([itemId, value]) => ({
+                      itemId: Number(itemId),
+                      templateRowKey: value && value !== RD_SKIP_VALUE ? value : null,
+                      skipped: value === RD_SKIP_VALUE,
                     })),
                   },
                   {
-                    onSuccess: () =>
-                      AppToaster.show({ message: 'Item matches saved.', intent: Intent.SUCCESS }),
+                    onSuccess: () => {
+                      setMatchEdits({});
+                      AppToaster.show({ message: 'Item matches saved.', intent: Intent.SUCCESS });
+                    },
                     onError: (error) =>
                       AppToaster.show({ message: rdErrorText(error), intent: Intent.DANGER }),
                   },
@@ -226,7 +261,8 @@ export function RdSales() {
           </div>
           {data?.omitted?.length ? (
             <Warn>
-              Left out of the Excel:{' '}
+              Left out of the Excel ({data.omitted.length} item
+              {data.omitted.length === 1 ? '' : 's'}):{' '}
               {data.omitted
                 .map((row: { name: string; value: number }) => `${row.name} ${money(row.value)}`)
                 .join(', ')}

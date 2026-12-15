@@ -1,4 +1,40 @@
+import React, { useState } from 'react';
+import { Alert, Intent } from '@blueprintjs/core';
 import styled from 'styled-components';
+
+export const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
+export const RD_SKIP_VALUE = '__skip__';
+
+export function setEdit(
+  current: Record<number, string>,
+  id: number,
+  value: string,
+  serverValue: string,
+): Record<number, string> {
+  const next = { ...current };
+  if (value === serverValue) delete next[id];
+  else next[id] = value;
+  return next;
+}
+
+export function MonthField({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <input
+      type="month"
+      value={value}
+      placeholder="YYYY-MM"
+      pattern="\d{4}-(0[1-9]|1[0-2])"
+      title="Use YYYY-MM, for example 2026-12"
+      onChange={(event) => onChange(event.target.value)}
+    />
+  );
+}
 
 export const FilterBar = styled.div`
   display: flex;
@@ -75,6 +111,7 @@ export function TemplateButtons({
   onReset: (kind: 'outlet' | 'breakdown') => void;
   busy: boolean;
 }) {
+  const [confirmReset, setConfirmReset] = useState(false);
   return (
     <FilterBar>
       <label>
@@ -90,9 +127,23 @@ export function TemplateButtons({
           }}
         />
       </label>
-      <button type="button" disabled={busy} onClick={() => onReset(kind)}>
+      <button type="button" disabled={busy} onClick={() => setConfirmReset(true)}>
         Use original template
       </button>
+      <Alert
+        cancelButtonText="Cancel"
+        confirmButtonText="Use original template"
+        icon="warning-sign"
+        intent={Intent.DANGER}
+        isOpen={confirmReset}
+        onCancel={() => setConfirmReset(false)}
+        onConfirm={() => {
+          setConfirmReset(false);
+          onReset(kind);
+        }}
+      >
+        <p>Your uploaded template will be removed and the original one will be used again.</p>
+      </Alert>
     </FilterBar>
   );
 }
