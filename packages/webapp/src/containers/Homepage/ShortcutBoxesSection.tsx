@@ -2,6 +2,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import iconPaths from '@/static/json/icons';
+import claudeIcons from '@/static/json/tileIconsClaude';
+import { TILE_ICON_SET } from '@/constants/tileIconSet';
 
 import { useFilterShortcutBoxesSection } from './components';
 
@@ -45,11 +47,28 @@ function TileGlyph({ name }) {
   );
 }
 
+function IsoGlyph({ spec }) {
+  return (
+    <svg
+      className="homepage-tiles__svg homepage-tiles__svg--iso"
+      viewBox={spec.viewBox}
+      aria-hidden="true"
+    >
+      {spec.faces.map(([role, d], index) => (
+        <path key={index} d={d} className={`iso-${role}`} />
+      ))}
+    </svg>
+  );
+}
+
 function ShortcutBox({ title, link, description, icon }) {
   const uid = React.useId().replace(/:/g, '');
   const nameId = `tile-name-${uid}`;
   const descId = `tile-desc-${uid}`;
-  const hasGlyph = Boolean(icon && iconPaths[icon] && iconPaths[icon].path);
+  const claudeSpec = TILE_ICON_SET === 'claude' ? claudeIcons[icon] : null;
+  const hasGlyph = Boolean(
+    claudeSpec || (icon && iconPaths[icon] && iconPaths[icon].path),
+  );
 
   return (
     <Link
@@ -60,7 +79,7 @@ function ShortcutBox({ title, link, description, icon }) {
     >
       {hasGlyph ? (
         <span className="homepage-tiles__media">
-          <TileGlyph name={icon} />
+          {claudeSpec ? <IsoGlyph spec={claudeSpec} /> : <TileGlyph name={icon} />}
         </span>
       ) : null}
       <span className="homepage-tiles__copy">
