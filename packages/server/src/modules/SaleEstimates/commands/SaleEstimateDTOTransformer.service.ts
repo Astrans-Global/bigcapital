@@ -49,14 +49,10 @@ export class SaleEstimateDTOTransformer {
     const amount = sumBy(estimateDTO.entries, (e) =>
       this.itemEntryModel().calcAmount(e),
     );
-    // Retrieve the next invoice number.
+    // New estimates always take the next EST-00001 number. A saved
+    // estimate keeps the number it already has.
     const autoNextNumber = await this.estimateIncrement.getNextEstimateNumber();
-
-    // Retrieve the next estimate number.
-    const estimateNumber =
-      estimateDTO.estimateNumber ||
-      oldSaleEstimate?.estimateNumber ||
-      autoNextNumber;
+    const estimateNumber = oldSaleEstimate?.estimateNumber || autoNextNumber;
 
     // Validate the sale estimate number require.
     this.validators.validateEstimateNoRequire(estimateNumber);
@@ -133,10 +129,6 @@ export class SaleEstimateDTOTransformer {
     oldSaleEstimate?: SaleEstimate,
   ): Promise<string> {
     const autoNextNumber = await this.estimateIncrement.getNextEstimateNumber();
-
-    if (saleEstimateDTO.estimateNumber) {
-      return saleEstimateDTO.estimateNumber;
-    }
     return oldSaleEstimate ? oldSaleEstimate.estimateNumber : autoNextNumber;
   }
 }

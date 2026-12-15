@@ -62,13 +62,10 @@ export class CommandSaleInvoiceDTOTransformer {
     // Retrieve the authorized user.
     const authorizedUser = await this.tenancyContext.getSystemUser();
 
-    // Invoice number is intentionally left empty for new/Pending/Reserved
-    // invoices -- Astrans DMS only stamps a real (per-area) number once
-    // the invoice reaches Invoiced/Delivered, via
-    // `GenerateSaleInvoiceNumberService` -- see docs/ops/PHASE1.md
-    // ("Invoice numbers"). Bigcapital's own auto-increment numbering is
-    // no longer used here.
-    const invoiceNo = saleInvoiceDTO.invoiceNo || oldSaleInvoice?.invoiceNo || null;
+    // New orders ignore whatever number the form sent (that used to be
+    // Bigcapital's INV-00001 preview). A PN-0001 number is assigned on
+    // save, and the real area number replaces it at Invoiced.
+    const invoiceNo = oldSaleInvoice?.invoiceNo || null;
 
     const initialEntries = saleInvoiceDTO.entries.map((entry) => ({
       referenceType: 'SaleInvoice',

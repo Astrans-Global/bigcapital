@@ -14,10 +14,7 @@ import {
   useInvoiceSubtotal,
   useInvoiceTotal,
 } from './utils';
-import { useUpdateEffect } from '@/hooks';
-import { transactionNumber } from '@/utils';
 import { DialogsName } from '@/constants/dialogs';
-import { withSettings } from '@/containers/Settings/withSettings';
 import { withDialogActions } from '@/containers/Dialog/withDialogActions';
 import {
   useSyncExRateToForm,
@@ -70,27 +67,10 @@ export function InvoiceProjectSelectButton({ label }) {
 /**
  * Syncs invoice auto-increment settings to invoice form once update.
  */
-export const InvoiceNoSyncSettingsToForm = R.compose(
-  withSettings(({ invoiceSettings }) => ({
-    invoiceAutoIncrement: invoiceSettings?.autoIncrement,
-    invoiceNextNumber: invoiceSettings?.nextNumber,
-    invoiceNumberPrefix: invoiceSettings?.numberPrefix,
-  })),
-)(({ invoiceAutoIncrement, invoiceNextNumber, invoiceNumberPrefix }) => {
-  const { setFieldValue } = useFormikContext();
-
-  useUpdateEffect(() => {
-    // Do not update if the invoice auto-increment mode is disabled.
-    if (!invoiceAutoIncrement) return null;
-
-    setFieldValue(
-      'invoice_no',
-      transactionNumber(invoiceNumberPrefix, invoiceNextNumber),
-    );
-  }, [setFieldValue, invoiceNumberPrefix, invoiceNextNumber]);
-
+/** Pending numbers are assigned on the server. Do not copy INV-00001 into the form. */
+export function InvoiceNoSyncSettingsToForm() {
   return null;
-});
+}
 
 /**
  * Syncs the realtime exchange rate to the invoice form and shows up popup to the user

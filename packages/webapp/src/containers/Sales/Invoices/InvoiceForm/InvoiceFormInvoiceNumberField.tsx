@@ -8,11 +8,10 @@ import intl from 'react-intl-universal';
 /**
  * Invoice number field of the invoice form.
  *
- * Read-only: Astrans DMS assigns a per-area invoice number
- * (`YYMMM_ASTRANSQQ_XXXXX`) automatically once the invoice reaches the
- * "Invoiced" DMS status (or "Delivered", if "Invoiced" was skipped) --
- * see docs/ops/PHASE1.md ("Invoice numbers"). It's intentionally left
- * blank before that and can no longer be typed in manually.
+ * Read-only. A new order shows a hint until save, then `PN-0001`.
+ * The real per-area number (`YYMMM_ASTRANSQQ_XXXXX`) replaces that
+ * once the order reaches "Invoiced" (or "Delivered", if "Invoiced"
+ * was skipped). See docs/ops/PHASE1.md ("Invoice numbers").
  */
 export function InvoiceFormInvoiceNumberField() {
   const { values } = useFormikContext();
@@ -23,8 +22,8 @@ export function InvoiceFormInvoiceNumberField() {
         <StaticValue>{values.invoice_no}</StaticValue>
       ) : (
         <MutedHint>
-          {intl.get('invoice_no_auto_assigned_hint') ||
-            'Assigned automatically once moved to "Invoiced"'}
+          {intl.get('invoice_no_pending_hint') ||
+            'A pending number such as PN-0001 is assigned when you save'}
         </MutedHint>
       )}
     </NumberFormGroup>

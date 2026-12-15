@@ -4,7 +4,7 @@ import { Knex } from 'knex';
 @Injectable()
 export class SaleQuotationIncrement {
   /**
-   * Allocate the next QTN-0001 style number. Deleted numbers are never
+   * Allocate the next QT-00001 number. Deleted numbers are never
    * reused — the stored counter only moves forward.
    */
   public async allocateNextNumber(trx: Knex.Transaction): Promise<string> {
@@ -19,13 +19,16 @@ export class SaleQuotationIncrement {
         key: 'next_number',
         value: '2',
       });
-      return 'QTN-0001';
+      return 'QT-00001';
     }
 
     const n = parseInt(String(row.value), 10) || 1;
     await trx('settings').where({ id: row.id }).update({
       value: String(n + 1),
     });
-    return `QTN-${String(n).padStart(4, '0')}`;
+    await trx('settings')
+      .where({ group: 'sales_quotations', key: 'number_prefix' })
+      .update({ value: 'QT-' });
+    return `QT-${String(n).padStart(5, '0')}`;
   }
 }

@@ -29,6 +29,12 @@ import { applyInvoiceTaxRateToEntries } from '../../Invoices/InvoiceForm/utils';
 
 export { applyInvoiceTaxRateToEntries };
 
+/** Always `EST-00001`. The next counter may be `00001` or `1`. */
+export function formatEstimateNumber(nextNumber) {
+  const digits = String(nextNumber || '1').replace(/\D/g, '') || '1';
+  return `EST-${digits.padStart(5, '0')}`;
+}
+
 export const MIN_LINES_NUMBER = 1;
 export const MAX_ESTIMATE_LINES = 9;
 export const ESTIMATE_DEFAULT_NOTE =

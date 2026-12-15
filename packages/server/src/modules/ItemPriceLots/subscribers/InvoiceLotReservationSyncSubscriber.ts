@@ -62,7 +62,10 @@ export class InvoiceLotReservationSyncSubscriber {
     saleInvoice,
     trx,
   }: ISaleInvoiceCreatedPayload) {
-    if (!saleInvoice.deliveredAt) return;
+    if (!saleInvoice.deliveredAt) {
+      await this.numberService.assignPendingNumber(saleInvoice.id, trx);
+      return;
+    }
 
     await this.reservationService.reserveForInvoice(saleInvoice.id, trx);
     await this.syncDeliveredInvoice(saleInvoice.id, trx);
@@ -109,6 +112,12 @@ export class InvoiceLotReservationSyncSubscriber {
       await this.reservationService.reserveForInvoice(saleInvoice.id, trx);
       await this.syncDeliveredInvoice(saleInvoice.id, trx);
       return;
+    }
+    if (
+      saleInvoice.dmsStatus === 'pending' ||
+      saleInvoice.dmsStatus === 'reserved'
+    ) {
+      await this.numberService.assignPendingNumber(saleInvoice.id, trx);
     }
     if (
       saleInvoice.dmsStatus !== 'reserved' &&

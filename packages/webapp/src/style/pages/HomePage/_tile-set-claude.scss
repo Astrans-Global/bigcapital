@@ -20,56 +20,56 @@
 .iso-ink { fill: var(--iso-ink); }
 
 .homepage-tiles__tile {
-  --iso-t: #4f6fd0;
-  --iso-l: #1a2d86;
-  --iso-r: #01115e;
-  --iso-at: #f6d06b;
-  --iso-al: #dba945;
-  --iso-ar: #a9761f;
-  --iso-pt: #f7f9ff;
-  --iso-pl: #d6e0f5;
-  --iso-pr: #aabbdd;
-  --iso-ink: #01115e;
-  --iso-edge: rgba(1,17,94,.45);
+  --iso-t: #1a2d86;
+  --iso-l: #01115e;
+  --iso-r: #000b3f;
+  --iso-at: #3a56b0;
+  --iso-al: #243e96;
+  --iso-ar: #12266d;
+  --iso-pt: #4d6bc4;
+  --iso-pl: #2e4aa0;
+  --iso-pr: #1a2d86;
+  --iso-ink: #000628;
+  --iso-edge: rgba(0,6,40,.45);
   &:hover,
   &:focus {
-  --iso-t: #6f8be6;
-  --iso-l: #2c429c;
-  --iso-r: #16267a;
-  --iso-at: #f6d06b;
-  --iso-al: #dba945;
-  --iso-ar: #a9761f;
-  --iso-pt: #f7f9ff;
-  --iso-pl: #d6e0f5;
-  --iso-pr: #aabbdd;
-  --iso-ink: #01115e;
-  --iso-edge: rgba(1,17,94,.45);
+  --iso-t: #2c429c;
+  --iso-l: #16267a;
+  --iso-r: #01115e;
+  --iso-at: #5c78d0;
+  --iso-al: #3a56b0;
+  --iso-ar: #243e96;
+  --iso-pt: #7a96e0;
+  --iso-pl: #4d6bc4;
+  --iso-pr: #2c429c;
+  --iso-ink: #0a1870;
+  --iso-edge: rgba(10,24,112,.4);
   }
 }
 body.bp4-dark .homepage-tiles__tile {
-  --iso-t: #f4f8fd;
+  --iso-t: #f7fbff;
   --iso-l: #c5d4e6;
-  --iso-r: #8396ae;
-  --iso-at: #ffe6a8;
-  --iso-al: #ebc67f;
-  --iso-ar: #bb9650;
+  --iso-r: #7f93ab;
+  --iso-at: #ffffff;
+  --iso-al: #e4eef8;
+  --iso-ar: #a8bdd4;
   --iso-pt: #ffffff;
-  --iso-pl: #e4ecf6;
-  --iso-pr: #b9c8db;
-  --iso-ink: #3b4d66;
-  --iso-edge: rgba(40,56,80,.5);
+  --iso-pl: #eef4fb;
+  --iso-pr: #d7e2ef;
+  --iso-ink: #5a708c;
+  --iso-edge: rgba(60,80,104,.5);
   &:hover,
   &:focus {
   --iso-t: #ffffff;
-  --iso-l: #e3edf8;
-  --iso-r: #a9bcd3;
-  --iso-at: #ffe6a8;
-  --iso-al: #ebc67f;
-  --iso-ar: #bb9650;
+  --iso-l: #f2f7fc;
+  --iso-r: #d7e2ef;
+  --iso-at: #ffffff;
+  --iso-al: #ffffff;
+  --iso-ar: #d7e2ef;
   --iso-pt: #ffffff;
-  --iso-pl: #e4ecf6;
-  --iso-pr: #b9c8db;
-  --iso-ink: #3b4d66;
-  --iso-edge: rgba(40,56,80,.5);
+  --iso-pl: #ffffff;
+  --iso-pr: #f2f7fc;
+  --iso-ink: #8aa3bc;
+  --iso-edge: rgba(90,112,140,.4);
   }
 }

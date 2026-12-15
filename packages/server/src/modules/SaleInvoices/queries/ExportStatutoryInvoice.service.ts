@@ -52,7 +52,10 @@ export class ExportStatutoryInvoiceService {
     if (status !== 'invoiced' && status !== 'delivered') {
       throw new ServiceError(ERRORS.INVOICE_NOT_READY_TO_DOWNLOAD);
     }
-    if (!invoice.invoiceNo) {
+    if (
+      !invoice.invoiceNo ||
+      /^(PN|INV)-\d+$/i.test(String(invoice.invoiceNo).trim())
+    ) {
       throw new ServiceError(ERRORS.INVOICE_HAS_NO_NUMBER);
     }
 

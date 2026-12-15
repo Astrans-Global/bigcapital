@@ -11,10 +11,10 @@ import { ERRORS } from './ItemPriceLots.constants';
 /**
  * Assigns/burns the per-area DMS invoice number
  * (`YYMMM_ASTRANS{QQ}_{XXXXX}`) -- see docs/ops/PHASE1.md
- * ("Invoice numbers"). Bigcapital's own auto-increment numbering
- * (`sales_invoices` settings group) is no longer used for new invoices;
- * `invoice_no` stays empty through Pending/Reserved and only gets a real
- * value here, at Invoiced (or Delivered, if Invoiced was skipped).
+ * ("Invoice numbers"). Pending and reserved orders carry `PN-0001`
+ * instead. That placeholder, and Bigcapital's old `INV-00001` preview,
+ * are replaced by the real area number at Invoiced (or Delivered, if
+ * Invoiced was skipped).
  */
 @Injectable()
 export class GenerateSaleInvoiceNumberService {
@@ -28,6 +28,15 @@ export class GenerateSaleInvoiceNumberService {
     @Inject(CustomerArea.name)
     private readonly customerAreaModel: TenantModelProxy<typeof CustomerArea>,
   ) {}
+
+  /**
+   * A pending order number (`PN-0001`) or Bigcapital's old `INV-00001`
+   * preview. Both are replaced by the real area number at Invoiced.
+   */
+  private isReplaceableNumber(invoiceNo?: string | null): boolean {
+    if (!invoiceNo) return true;
+    return /^(PN|INV)-\d+$/i.test(String(invoiceNo).trim());
+  }
 
   /**
    * Assigns a fresh number to the invoice if it doesn't already have one.
@@ -54,7 +63,7 @@ export class GenerateSaleInvoiceNumberService {
       .query(trx)
       .findById(invoiceId);
 
-    if (!invoice || invoice.invoiceNo) return;
+    if (!invoice || !this.isReplaceableNumber(invoice.invoiceNo)) return;
 
     const customer = await this.customerModel()
       .query(trx)
@@ -118,5 +127,68 @@ export class GenerateSaleInvoiceNumberService {
       .query(trx)
       .where('id', invoiceId)
       .patch({ invoiceNo: null } as any);
+    await this.assignPendingNumber(invoiceId, trx);
+  }
+
+  /**
+   * Gives a pending or reserved order a `PN-0001` number. A real area
+   * number is left alone. Called when the order is first saved, and again
+   * after a real invoice number is burned by moving back from Invoiced.
+   */
+  public async assignPendingNumber(
+    invoiceId: number,
+    trx: Knex.Transaction,
+  ): Promise<void> {
+    const invoice = await this.saleInvoiceModel()
+      .query(trx)
+      .findById(invoiceId);
+    if (!invoice || (invoice.invoiceNo && !/^INV-\d+$/i.test(invoice.invoiceNo))) {
+      return;
+    }
+
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      const invoiceNo = await this.takeNextPendingNumber(trx);
+      const taken = await this.saleInvoiceModel()
+        .query(trx)
+        .findOne('invoice_no', invoiceNo)
+        .whereNot('id', invoiceId);
+      if (taken) continue;
+      await this.saleInvoiceModel()
+        .query(trx)
+        .where('id', invoiceId)
+        .patch({ invoiceNo } as any);
+      return;
+    }
+    throw new ServiceError(
+      ERRORS.INVOICE_NUMBER_UNAVAILABLE,
+      'A pending number could not be assigned. Please try again.',
+    );
+  }
+
+  /**
+   * Next `PN-0001` from the settings row, locked inside this transaction
+   * so two orders cannot take the same number. The counter rolls back
+   * with the invoice if the save fails.
+   */
+  private async takeNextPendingNumber(trx: Knex.Transaction): Promise<string> {
+    const group = 'pending_sale_orders';
+    const row = await trx('settings')
+      .where({ group, key: 'next_number' })
+      .forUpdate()
+      .first();
+
+    if (!row) {
+      await trx('settings').insert([
+        { group, key: 'next_number', value: '0002' },
+        { group, key: 'number_prefix', value: 'PN-' },
+      ]);
+      return 'PN-0001';
+    }
+
+    const n = parseInt(String(row.value), 10) || 1;
+    await trx('settings')
+      .where({ id: row.id })
+      .update({ value: String(n + 1).padStart(4, '0') });
+    return `PN-${String(n).padStart(4, '0')}`;
   }
 }

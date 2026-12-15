@@ -10,6 +10,7 @@ const COLLECTION_FORMAT_FALLBACKS: Record<
   payment_receives_cash: { prefix: 'CIH-', suffix: '' },
   payment_receives_bank_transfer: { prefix: 'PAY-', suffix: '-BT' },
   payment_receives_bank_deposit: { prefix: 'PAY-', suffix: '-BD' },
+  pending_sale_orders: { prefix: 'PN-', suffix: '', next: '0001' },
 };
 
 function chequeLetterFallback(group: string) {

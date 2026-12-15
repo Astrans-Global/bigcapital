@@ -6,7 +6,6 @@ import {
   ISaleEstimateDTO,
 } from '../types/SaleEstimates.types';
 import { SaleEstimateDTOTransformer } from './SaleEstimateDTOTransformer.service';
-import { SaleEstimateValidators } from './SaleEstimateValidators.service';
 import { SaleEstimate } from '../models/SaleEstimate';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { UnitOfWork } from '@/modules/Tenancy/TenancyDB/UnitOfWork.service';
@@ -15,6 +14,9 @@ import { ItemsEntriesService } from '@/modules/Items/ItemsEntries.service';
 import { Customer } from '@/modules/Customers/models/Customer';
 import { TenantModelProxy } from '@/modules/System/models/TenantBaseModel';
 import { CreateSaleEstimateDto } from '../dtos/SaleEstimate.dto';
+import { SaleEstimateIncrement } from './SaleEstimateIncrement.service';
+import { ServiceError } from '@/modules/Items/ServiceError';
+import { ERRORS } from '../constants';
 
 @Injectable()
 export class CreateSaleEstimate {
@@ -29,7 +31,7 @@ export class CreateSaleEstimate {
     private eventPublisher: EventEmitter2,
     private uow: UnitOfWork,
     private transformerDTO: SaleEstimateDTOTransformer,
-    private validators: SaleEstimateValidators,
+    private estimateIncrement: SaleEstimateIncrement,
   ) {}
 
   /**
@@ -52,10 +54,6 @@ export class CreateSaleEstimate {
       estimateDTO,
       customer,
     );
-    // Validate estimate number uniquiness on the storage.
-    await this.validators.validateEstimateNumberExistance(
-      estimateObj.estimateNumber,
-    );
     // Validate items IDs existance on the storage.
     await this.itemsEntriesService.validateItemsIdsExistance(
       estimateDTO.entries,
@@ -71,6 +69,8 @@ export class CreateSaleEstimate {
         estimateDTO,
         trx,
       } as ISaleEstimateCreatingPayload);
+
+      estimateObj.estimateNumber = await this.takeUniqueEstimateNumber(trx);
 
       // Upsert the sale estimate graph to the storage.
       const saleEstimate = await this.saleEstimateModel()
@@ -88,5 +88,27 @@ export class CreateSaleEstimate {
 
       return saleEstimate;
     }, trx);
+  }
+
+  /**
+   * Takes the next EST-00001 inside this transaction. If that number is
+   * already on an older estimate, the counter moves on and we try again.
+   */
+  private async takeUniqueEstimateNumber(
+    trx: Knex.Transaction,
+  ): Promise<string> {
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      const estimateNumber = await this.estimateIncrement.allocateNextNumber(
+        trx,
+      );
+      const taken = await this.saleEstimateModel()
+        .query(trx)
+        .findOne('estimate_number', estimateNumber);
+      if (!taken) return estimateNumber;
+    }
+    throw new ServiceError(
+      ERRORS.SALE_ESTIMATE_NUMBER_EXISTANCE,
+      'An estimate number could not be assigned. Please try again.',
+    );
   }
 }

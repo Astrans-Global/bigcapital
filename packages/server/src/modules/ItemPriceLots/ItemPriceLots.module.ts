@@ -22,6 +22,7 @@ import { WarehouseTransferLotSubscriber } from './subscribers/WarehouseTransferL
 
 @Module({
   imports: [TenancyModule, forwardRef(() => SaleInvoicesModule)],
+  exports: [GenerateSaleInvoiceNumberService],
   controllers: [ItemPriceLotsController, SaleInvoiceDmsStatusController],
   providers: [
     GetItemPriceLotsService,

@@ -8,6 +8,7 @@ import {
   ISaleInvoiceEventDeliveredPayload,
 } from '../../SaleInvoices/SaleInvoice.types';
 import { RecordSaleInvoiceVatFromInvoiceService } from '../RecordSaleInvoiceVatFromInvoice.service';
+import { GenerateSaleInvoiceNumberService } from '@/modules/ItemPriceLots/GenerateSaleInvoiceNumber.service';
 
 /**
  * Keeps `sale_invoice_vat_records` in sync with a sale invoice's lifecycle
@@ -21,6 +22,7 @@ import { RecordSaleInvoiceVatFromInvoiceService } from '../RecordSaleInvoiceVatF
 export class SaleInvoiceWriteVatRecordSubscriber {
   constructor(
     private readonly recordVatFromInvoice: RecordSaleInvoiceVatFromInvoiceService,
+    private readonly numberService: GenerateSaleInvoiceNumberService,
   ) {}
 
   /**
@@ -33,6 +35,7 @@ export class SaleInvoiceWriteVatRecordSubscriber {
     saleInvoiceId,
     trx,
   }: ISaleInvoiceEventDeliveredPayload) {
+    await this.numberService.assignNumberIfMissing(saleInvoiceId, trx);
     await this.recordVatFromInvoice.recordVatForInvoice(saleInvoiceId, trx);
   }
 
@@ -49,6 +52,7 @@ export class SaleInvoiceWriteVatRecordSubscriber {
   }: ISaleInvoiceCreatedPayload) {
     if (!saleInvoice.deliveredAt) return;
 
+    await this.numberService.assignNumberIfMissing(saleInvoice.id, trx);
     await this.recordVatFromInvoice.recordVatForInvoice(saleInvoice.id, trx);
   }
 
@@ -65,6 +69,7 @@ export class SaleInvoiceWriteVatRecordSubscriber {
   }: ISaleInvoiceEditedPayload) {
     if (!saleInvoice.deliveredAt) return;
 
+    await this.numberService.assignNumberIfMissing(saleInvoice.id, trx);
     await this.recordVatFromInvoice.recordVatForInvoice(saleInvoice.id, trx);
   }
 

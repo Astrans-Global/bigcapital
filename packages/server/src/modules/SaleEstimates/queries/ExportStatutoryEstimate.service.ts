@@ -15,8 +15,9 @@ import { StatutoryInvoiceFileKind } from '@/modules/SaleInvoices/queries/ExportS
 
 /**
  * Estimates download the same VAT / Non-VAT statutory sheet as invoices.
- * Invoice number and due date print as N/A. Title is TAX ESTIMATE /
- * SALE ESTIMATE. Download is allowed as soon as the estimate is saved —
+ * The estimate number prints in the invoice-number cell. Due date prints
+ * as N/A. Title is TAX ESTIMATE / SALE ESTIMATE. Download is allowed as
+ * soon as the estimate is saved —
  * there is no invoice number to wait for. See docs/ops/PHASE1.md
  * ("Estimates").
  */
@@ -64,7 +65,7 @@ export class ExportStatutoryEstimateService {
     const org = await this.tenancyContext.getTenantMetadata();
 
     const xlsxBuffer = await fillStatutoryInvoiceWorkbook(template, {
-      documentNo: 'N/A',
+      documentNo: estimate.estimateNumber || 'N/A',
       documentDate: estimate.estimateDate,
       dueDate: estimate.estimateDate,
       dueDateLabel: 'N/A',

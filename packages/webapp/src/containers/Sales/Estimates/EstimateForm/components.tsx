@@ -6,8 +6,12 @@ import * as R from 'ramda';
 import { useFormikContext } from 'formik';
 import { ExchangeRateInputGroup } from '@/components';
 import { useCurrentOrganizationBaseCurrency } from '@/hooks/query';
-import { useEstimateIsForeignCustomer, useEstimateSubtotal } from './utils';
-import { transactionNumber } from '@/utils';
+import {
+  formatEstimateNumber,
+  useEstimateIsForeignCustomer,
+  useEstimateSubtotal,
+} from './utils';
+import { useEstimateFormContext } from './EstimateFormProvider';
 import { useUpdateEffect } from '@/hooks';
 import { withSettings } from '@/containers/Settings/withSettings';
 import {
@@ -68,26 +72,19 @@ export function EstimateProjectSelectButton({ label }) {
 export const EstimateIncrementSyncSettingsToForm = R.compose(
   withSettings(({ estimatesSettings }) => ({
     estimateNextNumber: estimatesSettings?.nextNumber,
-    estimateNumberPrefix: estimatesSettings?.numberPrefix,
-    estimateAutoIncrement: estimatesSettings?.autoIncrement,
   })),
-)(({ estimateNextNumber, estimateNumberPrefix, estimateAutoIncrement }) => {
+)(({ estimateNextNumber }) => {
   const { setFieldValue } = useFormikContext();
+  const { isNewMode } = useEstimateFormContext();
 
   useUpdateEffect(() => {
-    // Do not update if the estimate auto-increment mode is disabled.
-    if (!estimateAutoIncrement) return null;
+    if (!isNewMode) return null;
 
     setFieldValue(
       'estimate_number',
-      transactionNumber(estimateNumberPrefix, estimateNextNumber),
+      formatEstimateNumber(estimateNextNumber),
     );
-  }, [
-    setFieldValue,
-    estimateNumberPrefix,
-    estimateNextNumber,
-    estimateAutoIncrement,
-  ]);
+  }, [setFieldValue, estimateNextNumber, isNewMode]);
 
   return null;
 });

@@ -75,7 +75,12 @@ export function QuotationFormHeaderFields() {
       </FFormGroup>
 
       <FFormGroup name={'quotation_number'} label={'Quotation #'} inline>
-        <FInputGroup name={'quotation_number'} minimal disabled />
+        <FInputGroup
+          name={'quotation_number'}
+          minimal
+          disabled
+          placeholder={'QT-00001 is assigned when you save'}
+        />
       </FFormGroup>
     </Stack>
   );

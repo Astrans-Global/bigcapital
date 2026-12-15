@@ -25,12 +25,13 @@ import {
 import { withSettings } from '@/containers/Settings/withSettings';
 
 import { AppToaster } from '@/components';
-import { compose, transactionNumber, orderingLinesIndexes } from '@/utils';
+import { compose, orderingLinesIndexes } from '@/utils';
 import { useCurrentOrganizationBaseCurrency } from '@/hooks/query';
 import { useEstimateFormContext } from './EstimateFormProvider';
 import {
   transformToEditForm,
   defaultEstimate,
+  formatEstimateNumber,
   transfromsFormValuesToRequest,
   handleErrors,
   resetFormState,
@@ -45,8 +46,6 @@ import { PageForm } from '@/components/PageForm';
 function EstimateFormInner({
   // #withSettings
   estimateNextNumber,
-  estimateNumberPrefix,
-  estimateAutoIncrementMode,
   estimateCustomerNotes,
   estimateTermsConditions,
 }) {
@@ -62,21 +61,14 @@ function EstimateFormInner({
     saleEstimateState,
   } = useEstimateFormContext();
 
-  const estimateNumber = transactionNumber(
-    estimateNumberPrefix,
-    estimateNextNumber,
-  );
+  const estimateNumber = formatEstimateNumber(estimateNextNumber);
   // Initial values in create and edit mode.
   const initialValues = {
     ...(!isEmpty(estimate)
       ? { ...transformToEditForm(estimate) }
       : {
           ...defaultEstimate,
-          // If the auto-increment mode is enabled, take the next estimate
-          // number from the settings.
-          ...(estimateAutoIncrementMode && {
-            estimate_number: estimateNumber,
-          }),
+          estimate_number: estimateNumber,
           entries: orderingLinesIndexes(defaultEstimate.entries),
           currency_code: baseCurrency,
           terms_conditions: defaultTo(estimateTermsConditions, ''),
@@ -195,8 +187,6 @@ function EstimateFormInner({
 export const EstimateForm = compose(
   withSettings(({ estimatesSettings }) => ({
     estimateNextNumber: estimatesSettings?.nextNumber,
-    estimateNumberPrefix: estimatesSettings?.numberPrefix,
-    estimateAutoIncrementMode: estimatesSettings?.autoIncrement,
     estimateCustomerNotes: estimatesSettings?.customerNotes,
     estimateTermsConditions: estimatesSettings?.termsConditions,
   })),

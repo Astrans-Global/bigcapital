@@ -23,7 +23,7 @@ import { withSettings } from '@/containers/Settings/withSettings';
 
 import { AppToaster, Box } from '@/components';
 import { useCurrentOrganizationBaseCurrency } from '@/hooks/query';
-import { compose, orderingLinesIndexes, transactionNumber } from '@/utils';
+import { compose, orderingLinesIndexes } from '@/utils';
 import { useInvoiceFormContext } from './InvoiceFormProvider';
 import { InvoiceFormActions } from './InvoiceFormActions';
 import {
@@ -45,9 +45,6 @@ import { PageForm } from '@/components/PageForm';
  */
 function InvoiceFormRoot({
   // #withSettings
-  invoiceNextNumber,
-  invoiceNumberPrefix,
-  invoiceAutoIncrementMode,
   invoiceCustomerNotes,
   invoiceTermsConditions,
 }) {
@@ -67,22 +64,14 @@ function InvoiceFormRoot({
     saleInvoiceState,
   } = useInvoiceFormContext();
 
-  // Invoice number.
-  const invoiceNumber = transactionNumber(
-    invoiceNumberPrefix,
-    invoiceNextNumber,
-  );
-  // Form initial values.
+  // Form initial values. The number is not typed and is not INV-00001.
+  // A pending number (PN-0001) is assigned when the order is saved.
   const initialValues = {
     ...(!isEmpty(invoice)
       ? { ...transformToEditForm(invoice) }
       : {
           ...defaultInvoice,
-          // If the auto-increment mode is enabled, take the next invoice
-          // number from the settings.
-          ...(invoiceAutoIncrementMode && {
-            invoice_no: invoiceNumber,
-          }),
+          invoice_no: '',
           entries: orderingLinesIndexes(defaultInvoice.entries),
           currency_code: baseCurrency,
           invoice_message: defaultTo(invoiceCustomerNotes, ''),
@@ -126,12 +115,15 @@ function InvoiceFormRoot({
     // Handle the request success.
     const onSuccess = () => {
       AppToaster.show({
-        message: intl.get(
-          isNewMode
-            ? 'the_invoice_has_been_created_successfully'
-            : 'the_invoice_has_been_edited_successfully',
-          { number: values.invoice_no },
-        ),
+        message:
+          isNewMode && !values.invoice_no
+            ? intl.get('the_order_has_been_saved')
+            : intl.get(
+                isNewMode
+                  ? 'the_invoice_has_been_created_successfully'
+                  : 'the_invoice_has_been_edited_successfully',
+                { number: values.invoice_no },
+              ),
         intent: Intent.SUCCESS,
       });
       setSubmitting(false);
@@ -209,9 +201,6 @@ function InvoiceFormRoot({
 export const InvoiceForm = compose(
   withDashboardActions,
   withSettings(({ invoiceSettings }) => ({
-    invoiceNextNumber: invoiceSettings?.nextNumber,
-    invoiceNumberPrefix: invoiceSettings?.numberPrefix,
-    invoiceAutoIncrementMode: invoiceSettings?.autoIncrement,
     invoiceCustomerNotes: invoiceSettings?.customerNotes,
     invoiceTermsConditions: invoiceSettings?.termsConditions,
   })),
