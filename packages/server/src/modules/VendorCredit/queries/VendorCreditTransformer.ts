@@ -25,6 +25,8 @@ export class VendorCreditTransformer extends Transformer {
       'adjustmentLocalFormatted',
 
       'totalFormatted',
+      'formattedVatAmount',
+      'formattedTotalIncludingVat',
       'entries',
       'attachments',
     ];
@@ -159,6 +161,15 @@ export class VendorCreditTransformer extends Transformer {
       currencyCode: credit.currencyCode,
     });
   };
+
+  protected formattedVatAmount = (c: VendorCredit): string =>
+    this.formatNumber(c.vatAmount, {
+      currencyCode: c.currencyCode,
+      excerptZero: true,
+    });
+
+  protected formattedTotalIncludingVat = (c: VendorCredit): string =>
+    this.formatNumber(c.totalIncludingVat, { currencyCode: c.currencyCode });
 
   /**
    * Retrieves the entries of the bill.

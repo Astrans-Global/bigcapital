@@ -55,6 +55,7 @@ export class ApplyVendorCreditToBillsService {
     const vendorCredit = await this.vendorCreditModel()
       .query()
       .findById(vendorCreditId)
+      .withGraphFetched('vatRecord')
       .throwIfNotFound();
 
     if (vendorCredit.noteKind === 'debit') {

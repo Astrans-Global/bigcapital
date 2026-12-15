@@ -73,6 +73,9 @@ export class EditVendorCreditService {
       'VendorCredit',
       vendorCreditDTO.entries,
     );
+    await this.vendorCreditDTOTransform.validateDebitNoteHasNoInventoryItems(
+      vendorCreditDTO,
+    );
     // Transformes edit DTO to model storage layer.
     const vendorCreditModel =
       await this.vendorCreditDTOTransform.transformCreateEditDTOToModel(

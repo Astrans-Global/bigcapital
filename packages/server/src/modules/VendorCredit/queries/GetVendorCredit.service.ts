@@ -32,7 +32,8 @@ export class GetVendorCreditService {
       .withGraphFetched('entries.item')
       .withGraphFetched('vendor')
       .withGraphFetched('branch')
-      .withGraphFetched('attachments');
+      .withGraphFetched('attachments')
+      .withGraphFetched('vatRecord');
 
     if (!vendorCredit) {
       throw new ServiceError(ERRORS.VENDOR_CREDIT_NOT_FOUND);

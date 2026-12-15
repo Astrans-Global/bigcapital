@@ -11,6 +11,7 @@ import { assocItemEntriesDefaultIndex } from '@/utils/associate-item-entries-ind
 import { formatDateFields } from '@/utils/format-date-fields';
 import { VendorCreditAutoIncrementService } from './VendorCreditAutoIncrement.service';
 import { ServiceError } from '@/modules/Items/ServiceError';
+import { ItemEntry } from '@/modules/TransactionItemEntry/models/ItemEntry';
 import { Injectable } from '@nestjs/common';
 import {
   CreateVendorCreditDto,
@@ -102,6 +103,23 @@ export class VendorCreditDTOTransformService {
   ) => {
     if (vendorCredit.creditsRemaining < amount) {
       throw new ServiceError(ERRORS.VENDOR_CREDIT_HAS_NO_REMAINING_AMOUNT);
+    }
+  };
+
+  /** A debit note cannot move stock. Service and expense lines stay allowed. */
+  public validateDebitNoteHasNoInventoryItems = async (
+    dto: CreateVendorCreditDto | EditVendorCreditDto,
+  ): Promise<void> => {
+    if (dto.noteKind !== 'debit') return;
+    const inventoryEntries = await this.itemsEntriesService.filterInventoryEntries(
+      (dto.entries || []) as unknown as ItemEntry[],
+    );
+    if (inventoryEntries.length > 0) {
+      throw new ServiceError(
+        ERRORS.VENDOR_DEBIT_NOTE_INVENTORY_ITEMS_NOT_ALLOWED,
+        'A supplier debit note cannot include stock (inventory) items.',
+        { itemsIds: inventoryEntries.map((e) => e.itemId) },
+      );
     }
   };
 }

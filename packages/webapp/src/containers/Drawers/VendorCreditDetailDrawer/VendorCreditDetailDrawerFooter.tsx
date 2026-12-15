@@ -46,6 +46,18 @@ export function VendorCreditDetailDrawerFooter() {
         <TotalLine
           title={<T id={'vendor_credit.drawer.label_total'} />}
           value={vendorCredit.total_formatted}
+          borderStyle={TotalLineBorderStyle.SingleDark}
+        />
+        {vendorCredit?.formatted_vat_amount ? (
+          <TotalLine
+            title={'VAT'}
+            value={vendorCredit.formatted_vat_amount}
+            textStyle={TotalLineTextStyle.Regular}
+          />
+        ) : null}
+        <TotalLine
+          title={'Total including VAT'}
+          value={vendorCredit.formatted_total_including_vat}
           borderStyle={TotalLineBorderStyle.DoubleDark}
           textStyle={TotalLineTextStyle.Bold}
         />

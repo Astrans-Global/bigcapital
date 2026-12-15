@@ -7,6 +7,7 @@ import { GetAppliedBillsToVendorCreditService } from './queries/GetAppliedBillsT
 import { GetVendorCreditToApplyBills } from './queries/GetVendorCreditToApplyBills.service';
 import { VendorCreditApplyBillsApplicationService } from './VendorCreditApplyBillsApplication.service';
 import { VendorCreditApplyBillsController } from './VendorCreditApplyBills.controller';
+import { ApplyVendorCreditSyncCountersSubscriber } from './subscribers/ApplyVendorCreditSyncCountersSubscriber';
 import { BillsModule } from '../Bills/Bills.module';
 import { BillPaymentsModule } from '../BillPayments/BillPayments.module';
 import { VendorCreditDTOTransformService } from '../VendorCredit/commands/VendorCreditDTOTransform.service';
@@ -32,6 +33,7 @@ import { VendorCreditsModule } from '../VendorCredit/VendorCredits.module';
     GetAppliedBillsToVendorCreditService,
     GetVendorCreditToApplyBills,
     VendorCreditApplyBillsApplicationService,
+    ApplyVendorCreditSyncCountersSubscriber,
   ],
   controllers: [VendorCreditApplyBillsController],
 })

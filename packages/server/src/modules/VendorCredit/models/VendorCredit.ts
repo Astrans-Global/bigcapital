@@ -12,6 +12,11 @@ import { VendorCreditMeta } from './VendorCredit.meta';
 import { sanitizeSortDirection } from '@/modules/DynamicListing/DynamicFilter/sanitizeSortDirection';
 import { InjectModelDefaultViews } from '@/modules/Views/decorators/InjectModelDefaultViews.decorator';
 import { VendorCreditDefaultViews } from '../constants';
+import {
+  computeVendorCreditGross,
+  computeVendorCreditRemaining,
+} from '../ComputeVendorCreditUsable';
+import type { VendorCreditVatRecord } from './VendorCreditVatRecord.model';
 import { InjectAttachable } from '@/modules/Attachments/decorators/InjectAttachable.decorator';
 
 @InjectAttachable()
@@ -52,6 +57,7 @@ export class VendorCredit extends TenantBaseModel {
   branch?: Branch;
   entries?: ItemEntry[];
   attachments?: Document[];
+  vatRecord?: VendorCreditVatRecord;
 
   createdAt: Date;
   updatedAt: Date;
@@ -230,6 +236,8 @@ export class VendorCredit extends TenantBaseModel {
       'isClosed',
 
       'creditsRemaining',
+      'vatAmount',
+      'totalIncludingVat',
       'localAmount',
 
       'discountAmount',
@@ -279,8 +287,19 @@ export class VendorCredit extends TenantBaseModel {
    * Retrieve the credits remaining.
    * @returns {number}
    */
+  /** VAT snapshot for this note. 0 when there is no row (draft, older note, or relation not fetched). */
+  get vatAmount(): number {
+    return Number(this.vatRecord?.vatAmount) || 0;
+  }
+
+  /** Usable value: net after discount and adjustment, plus VAT. Same as the A/P debit. */
+  get totalIncludingVat(): number {
+    return computeVendorCreditGross(this);
+  }
+
+  /** Debit notes never offer usable credit. */
   get creditsRemaining() {
-    return Math.max(this.amount - this.refundedAmount - this.invoicedAmount, 0);
+    return computeVendorCreditRemaining(this);
   }
 
   /**
@@ -301,6 +320,9 @@ export class VendorCredit extends TenantBaseModel {
     const { Branch } = require('../../Branches/models/Branch.model');
     const { Document } = require('../../ChromiumlyTenancy/models/Document');
     const { Warehouse } = require('../../Warehouses/models/Warehouse.model');
+    const {
+      VendorCreditVatRecord,
+    } = require('./VendorCreditVatRecord.model');
 
     return {
       /**
@@ -374,6 +396,14 @@ export class VendorCredit extends TenantBaseModel {
         },
         filter(query) {
           query.where('model_ref', 'VendorCredit');
+        },
+      },
+      vatRecord: {
+        relation: Model.HasOneRelation,
+        modelClass: VendorCreditVatRecord,
+        join: {
+          from: 'vendor_credits.id',
+          to: 'vendor_credit_vat_records.vendorCreditId',
         },
       },
     };

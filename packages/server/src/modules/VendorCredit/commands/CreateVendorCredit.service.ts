@@ -59,6 +59,9 @@ export class CreateVendorCreditService {
     await this.itemsEntriesService.validateNonSellableEntriesItems(
       vendorCreditCreateDTO.entries,
     );
+    await this.vendorCreditDTOTransformService.validateDebitNoteHasNoInventoryItems(
+      vendorCreditCreateDTO,
+    );
     // Transforms the credit DTO to storage layer.
     const vendorCreditModel =
       await this.vendorCreditDTOTransformService.transformCreateEditDTOToModel(

@@ -60,7 +60,15 @@ export class CreateRefundVendorCredit {
     const vendorCredit = await this.vendorCreditModel()
       .query()
       .findById(vendorCreditId)
+      .withGraphFetched('vatRecord')
       .throwIfNotFound();
+
+    if (vendorCredit.noteKind === 'debit') {
+      throw new ServiceError(
+        ERRORS.VENDOR_DEBIT_NOTE_NOT_REFUNDED,
+        'A supplier debit note cannot be refunded.',
+      );
+    }
 
     // Retrieve the deposit account or throw not found service error.
     const depositAccount = await this.accountModel()

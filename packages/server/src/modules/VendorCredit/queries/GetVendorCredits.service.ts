@@ -53,6 +53,7 @@ export class GetVendorCreditsService {
       .onBuild((builder) => {
         builder.withGraphFetched('entries');
         builder.withGraphFetched('vendor');
+        builder.withGraphFetched('vatRecord');
         dynamicFilter.buildQuery()(builder);
 
         // Gives ability to inject custom query to filter results.
